@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fixure brand palette */
+  --color-navy: #172B3A;
+  --color-navy-light: #223D50;
+  --color-ivory: #F8F7F2;
+  --color-teal: #1D9A8A;
+  --color-teal-dark: #157A6E;
+  --color-teal-soft: #E5F4F0;
+  --color-orange: #F29A57;
+  --color-orange-dark: #DD7F3A;
+  --color-ink: #263238;
+  --color-muted: #73808A;
+  --color-line: #E8EAE7;
+  --color-danger: #B4432F;
+  --color-danger-soft: #FBEEE9;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(23, 43, 58, 0.04), 0 8px 24px -14px rgba(23, 43, 58, 0.14);
+  --shadow-lift: 0 2px 4px rgba(23, 43, 58, 0.05), 0 20px 44px -20px rgba(23, 43, 58, 0.22);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-teal);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+}
