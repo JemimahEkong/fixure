@@ -1,7 +1,9 @@
-import { BadgeCheck, CheckCircle2, ShieldCheck, Star } from "lucide-react";
+"use client";
 
+import { motion, useReducedMotion } from "motion/react";
+import { BadgeCheck, ShieldCheck, Star } from "lucide-react";
 import ServiceSearch from "./ServiceSearch";
-import VerificationBadge from "./VerificationBadge";
+import HeroArt from "./illustrations/HeroArt";
 
 const TRUST_POINTS = [
   { label: "ID verified", Icon: ShieldCheck },
@@ -9,152 +11,111 @@ const TRUST_POINTS = [
   { label: "Rated by real customers", Icon: Star },
 ];
 
+const EASE = [0.22, 1, 0.36, 1];
+
 export default function HeroSection() {
+  const reduce = useReducedMotion();
+
+  const line = (delay) =>
+    reduce
+      ? { initial: false, animate: { opacity: 1, y: 0 } }
+      : {
+          initial: { opacity: 0, y: 36 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.62, delay, ease: EASE },
+        };
+
   return (
     <section id="top" className="relative overflow-hidden bg-ivory">
+      {/* Decorative background shapes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_60%_at_88%_8%,#E5F4F0_0%,transparent_70%)]"
+        className="pointer-events-none absolute -left-24 top-24 h-64 w-64 rounded-full bg-teal-soft/80 blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-6 top-10 hidden h-24 w-24 rounded-[28px] border-2 border-navy/15 bg-orange/20 lg:block"
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-10 lg:py-24">
+      <div className="container-x relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,55%)_minmax(0,45%)] lg:gap-8 lg:py-20">
         {/* Copy + search */}
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal-soft px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-dark">
-            <ShieldCheck size={14} aria-hidden="true" />
-            Trusted artisans, verified first
-          </p>
+        <div className="relative z-10 w-full">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-navy bg-teal-soft px-4 py-1.5 text-[13px] font-bold text-navy shadow-brutal-sm"
+          >
+            <span className="h-2 w-2 rounded-full bg-teal" aria-hidden="true" />
+            Verified artisans, Lagos-wide
+          </motion.div>
 
-          <h1 className="mt-6 font-display text-[2.7rem] font-semibold leading-[1.05] tracking-[-0.02em] text-navy sm:text-6xl lg:text-[4.1rem]">
-            Find skilled hands.
-            <br />
-            Get the job done <span className="italic text-teal">right.</span>
+          <h1 className="mt-5 type-hero text-navy">
+            <motion.span {...line(0.08)} className="block">
+              Good work.
+            </motion.span>
+            <motion.span
+              {...line(0.2)}
+              className="block text-teal"
+            >
+              Right hands.
+            </motion.span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-8 text-muted sm:text-lg">
-            Fixure connects you with artisans who&apos;ve been ID-checked,
-            skill-tested and held accountable — so inviting someone into your
-            home never feels like a gamble.
-          </p>
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.32, ease: EASE }}
+            className="mt-5 max-w-xl text-[16px] leading-7 text-ink/75 sm:text-[17px]"
+          >
+            From everyday repairs to bigger projects, find skilled professionals
+            you can trust to get the job done right.
+          </motion.p>
 
-          <ServiceSearch />
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44, ease: EASE }}
+          >
+            <ServiceSearch className="mt-7" />
+          </motion.div>
 
-          <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <motion.ul
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.6 }}
+            className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3"
+          >
             {TRUST_POINTS.map(({ label, Icon }) => (
               <li
                 key={label}
-                className="inline-flex items-center gap-2 text-sm font-medium text-muted"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-ink/80"
               >
-                <Icon size={16} className="text-teal" aria-hidden="true" />
+                <Icon size={17} className="text-teal-dark" aria-hidden="true" />
                 {label}
               </li>
             ))}
-          </ul>
+          </motion.ul>
+
+          <motion.p
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.7 }}
+            className="mt-4 text-[13px] text-muted"
+          >
+            No account needed to browse. Upfront quotes before any work starts.
+          </motion.p>
         </div>
 
-        {/* Product preview */}
-        <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-2 rounded-[2.25rem] border border-teal/15 sm:-inset-3"
-          />
-
-          <div className="relative overflow-hidden rounded-[2rem] bg-navy p-5 shadow-lift sm:p-7">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] opacity-[0.07] [background-size:18px_18px]"
-            />
-
-            <div className="relative">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory/60">
-                  Artisan match
-                </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-ivory/70">
-                  Sample preview
-                </span>
-              </div>
-
-              {/* Artisan profile card */}
-              <div className="mt-4 rounded-2xl bg-white p-5 shadow-card">
-                <div className="flex items-center gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-soft font-display text-xl font-semibold text-teal-dark"
-                  >
-                    AO
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-navy">Amara Okafor</p>
-                      <VerificationBadge />
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted">
-                      Electrical Repairs · Austin, TX
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-                  <div className="flex items-center gap-1.5">
-                    <Star
-                      size={15}
-                      className="fill-orange text-orange"
-                      aria-hidden="true"
-                    />
-                    <span className="text-sm font-semibold text-navy">4.9</span>
-                    <span className="text-xs text-muted">· 128 jobs</span>
-                  </div>
-                  <p className="text-sm font-semibold text-navy">
-                    From $85
-                    <span className="font-normal text-muted">/hr</span>
-                  </p>
-                </div>
-
-                <div className="mt-4 rounded-xl bg-teal py-2.5 text-center text-sm font-semibold text-white">
-                  Request a quote
-                </div>
-              </div>
-
-              {/* Job status cards */}
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-4">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal/25 text-[#8FE0D3]">
-                      <CheckCircle2 size={15} aria-hidden="true" />
-                    </span>
-                    <span className="text-xs font-medium text-ivory/70">
-                      Quote approved
-                    </span>
-                  </div>
-                  <p className="mt-2.5 font-display text-2xl font-semibold text-ivory">
-                    $180
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-ivory/50">
-                    Sat · 9:00 AM
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-4">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange/20 text-orange">
-                      <Star size={15} aria-hidden="true" />
-                    </span>
-                    <span className="text-xs font-medium text-ivory/70">
-                      Job completed
-                    </span>
-                  </div>
-                  <p className="mt-2.5 font-display text-2xl font-semibold text-ivory">
-                    5.0
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-ivory/50">
-                    Review verified
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Illustration */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, scale: 0.96, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.18, ease: EASE }}
+          className="relative mx-auto w-full max-w-[520px]"
+        >
+          <HeroArt className="anim-float-slow h-auto w-full" />
+        </motion.div>
       </div>
     </section>
   );

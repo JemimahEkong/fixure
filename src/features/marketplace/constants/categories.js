@@ -91,14 +91,23 @@ export function getCategoryName(slug) {
 }
 
 export const SAMPLE_LOCATIONS = Object.freeze([
-  "Austin, TX",
-  "Round Rock, TX",
-  "Miami, FL",
-  "Portland, OR",
-  "Nashville, TN",
-  "Houston, TX",
-  "Atlanta, GA",
-  "Chicago, IL",
-  "San Diego, CA",
-  "Phoenix, AZ",
+  "Lekki, Lagos",
+  "Ajah, Lagos",
+  "Ikeja, Lagos",
+  "Yaba, Lagos",
+  "Surulere, Lagos",
+  "Victoria Island, Lagos",
+  "Ikorodu, Lagos",
+  "Gbagada, Lagos",
 ]);
+
+/** Map human-readable route slugs to canonical category slugs. */
+export const CATEGORY_SLUG_ALIASES = Object.freeze({
+  "electrical-repairs": "electrical",
+  "ac": "ac-repairs",
+});
+
+export function normalizeCategorySlug(raw) {
+  const slug = String(raw || "").trim().toLowerCase();
+  return CATEGORY_SLUG_ALIASES[slug] || slug;
+}

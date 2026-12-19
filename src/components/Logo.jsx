@@ -36,7 +36,7 @@ export default function FixureLogo({ variant = "dark", className = "" }) {
     >
       <FixureMark variant={variant} className="h-9 w-9" />
       <span
-        className={`font-display text-[1.65rem] font-semibold leading-none tracking-[-0.02em] ${
+        className={`font-display text-[1.55rem] font-extrabold leading-none tracking-[-0.04em] ${
           variant === "light" ? "text-ivory" : "text-navy"
         }`}
       >

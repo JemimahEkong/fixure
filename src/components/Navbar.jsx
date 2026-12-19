@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
+  LayoutDashboard,
   LogOut,
   Menu,
   ShieldCheck,
@@ -12,15 +13,18 @@ import {
 } from "lucide-react";
 import FixureLogo from "./Logo";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  getPrimaryNavigation,
-  getRoleLabel,
-} from "@/features/authentication/constants/navigation";
+import { getRoleLabel } from "@/features/authentication/constants/navigation";
 import { AUTH_ROUTES } from "@/features/authentication/constants/auth";
 import {
   getDisplayName,
   getInitials,
 } from "@/features/authentication/utils/form-helpers";
+
+const PUBLIC_LINKS = [
+  { label: "Find an artisan", href: "/artisans" },
+  { label: "Services", href: "/#services" },
+  { label: "How it works", href: "/#how-it-works" },
+];
 
 function getAccountStatusLabel(user) {
   if (!user) return "";
@@ -35,9 +39,9 @@ function getRoleLinks(role) {
   if (role === "artisan") {
     return [
       { label: "Dashboard", href: "/artisan" },
-      { label: "How Fixure works", href: "/#how-it-works" },
-      { label: "Trust & safety", href: "/#trust" },
       { label: "Explore services", href: "/#services" },
+      { label: "Trust & safety", href: "/#trust" },
+      { label: "How Fixure works", href: "/#how-it-works" },
     ];
   }
   if (role === "admin") {
@@ -49,7 +53,7 @@ function getRoleLinks(role) {
   return [
     { label: "Dashboard", href: "/customer" },
     { label: "Explore services", href: "/#services" },
-    { label: "Find artisans", href: "/#artisans" },
+    { label: "Find artisans", href: "/artisans" },
     { label: "How it works", href: "/#how-it-works" },
   ];
 }
@@ -63,7 +67,6 @@ export default function Navbar() {
   const timerRef = useRef(null);
   const accountRef = useRef(null);
 
-  const navLinks = getPrimaryNavigation(user);
   const roleLinks = getRoleLinks(user?.role);
   const firstName = user?.firstName?.trim() || "Account";
   const initials = getInitials(user);
@@ -100,11 +103,6 @@ export default function Navbar() {
     timerRef.current = setTimeout(() => setNotice(null), 4000);
   }
 
-  function handlePlaceholder(label) {
-    setMenuOpen(false);
-    showNotice(`${label} is a visual placeholder in this preview milestone.`);
-  }
-
   async function handleLogout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -135,40 +133,26 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 lg:flex">
           <Link
             href={AUTH_ROUTES.login}
-            className="rounded-full px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-navy/5"
+            className="rounded-full px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:bg-navy/5"
           >
-            Login
+            Sign in
           </Link>
-          <button
-            type="button"
-            onClick={() => handlePlaceholder("Booking")}
-            className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-orange-dark active:scale-[0.98]"
-          >
-            Book a Service
-          </button>
+          <Link href={AUTH_ROUTES.register} className="btn btn-orange !min-h-[44px] !py-2.5">
+            Get started
+          </Link>
         </div>
       );
     }
 
     return (
       <div className="hidden items-center gap-2 lg:flex">
-        {user.role === "customer" && (
-          <button
-            type="button"
-            onClick={() => handlePlaceholder("Booking")}
-            className="rounded-full bg-orange px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-orange-dark active:scale-[0.98] xl:px-5"
-          >
-            Book a Service
-          </button>
-        )}
-        {user.role === "artisan" && (
-          <Link
-            href="/#services"
-            className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-teal-dark transition-colors hover:bg-teal-soft/70"
-          >
-            Explore Services
-          </Link>
-        )}
+        <Link
+          href={roleLinks[0].href}
+          className="inline-flex items-center gap-2 rounded-full border-2 border-navy bg-white px-4 py-2 text-sm font-bold text-navy transition-colors hover:bg-ivory"
+        >
+          <LayoutDashboard size={15} aria-hidden="true" />
+          Dashboard
+        </Link>
 
         <div className="relative" ref={accountRef}>
           <button
@@ -177,13 +161,13 @@ export default function Navbar() {
             aria-haspopup="menu"
             aria-expanded={accountOpen}
             aria-controls="account-menu"
-            className="inline-flex items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3 text-left shadow-sm transition-colors hover:border-teal/40"
+            className="inline-flex items-center gap-2.5 rounded-full border-2 border-navy bg-white py-1.5 pl-1.5 pr-3 text-left transition-colors hover:bg-ivory"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy text-xs font-bold text-ivory">
               {initials}
             </span>
             <span className="hidden leading-tight xl:block">
-              <span className="block max-w-[7.5rem] truncate text-[13px] font-semibold text-navy">
+              <span className="block max-w-[7.5rem] truncate text-[13px] font-bold text-navy">
                 {firstName}
               </span>
               <span className="block text-[11px] font-medium text-muted">{roleLabel}</span>
@@ -200,22 +184,22 @@ export default function Navbar() {
               id="account-menu"
               role="menu"
               aria-label="Account menu"
-              className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-line bg-white shadow-lift"
+              className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-[22px] border-2 border-navy bg-white shadow-brutal"
             >
-              <div className="border-b border-line px-4 py-4">
+              <div className="border-b-2 border-navy/10 px-4 py-4">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-ivory">
                     {initials}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-navy">
+                    <p className="truncate text-sm font-bold text-navy">
                       {getDisplayName(user)}
                     </p>
                     <p className="truncate text-xs text-muted">{user.email}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-semibold text-teal-dark">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-bold text-teal-dark">
                     <UserRound size={12} aria-hidden="true" />
                     {roleLabel}
                   </span>
@@ -226,21 +210,14 @@ export default function Navbar() {
                 </div>
                 {user.role === "artisan" && !user.artisanVerified && (
                   <p className="mt-2.5 text-[11px] leading-4 text-muted">
-                    Your profile isn&apos;t verified for bookings yet. Profile
-                    completion and review arrive in a later milestone.
-                  </p>
-                )}
-                {user.role === "artisan" && user.artisanVerified && (
-                  <p className="mt-2.5 text-[11px] leading-4 text-muted">
-                    Mock artisan verification is complete. Customer dashboards
-                    and booking eligibility checks arrive in a later milestone.
+                    Your profile isn&apos;t verified for bookings yet.
                   </p>
                 )}
               </div>
 
               <div className="p-2">
                 {roleLinks.map((link) => (
-                  <a
+                  <Link
                     key={link.href}
                     href={link.href}
                     role="menuitem"
@@ -248,14 +225,14 @@ export default function Navbar() {
                     className="block rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-ivory hover:text-teal-dark"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 ))}
                 <button
                   type="button"
                   role="menuitem"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-navy transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-60"
+                  className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-navy transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-60"
                 >
                   <LogOut size={15} aria-hidden="true" />
                   {loggingOut ? "Signing out…" : "Sign out"}
@@ -270,7 +247,7 @@ export default function Navbar() {
 
   function renderMobileActions() {
     if (isLoading) {
-      return <div className="mt-5 h-11 animate-pulse rounded-full bg-navy/[0.06]" aria-hidden="true" />;
+      return <div className="mt-5 h-12 animate-pulse rounded-full bg-navy/[0.06]" aria-hidden="true" />;
     }
 
     if (!isAuthenticated) {
@@ -279,29 +256,29 @@ export default function Navbar() {
           <Link
             href={AUTH_ROUTES.login}
             onClick={() => setMenuOpen(false)}
-            className="w-full rounded-full border border-navy/15 px-4 py-3 text-center text-sm font-semibold text-navy transition-colors hover:bg-navy/5"
+            className="btn btn-outline w-full"
           >
-            Login
+            Sign in
           </Link>
-          <button
-            type="button"
-            onClick={() => handlePlaceholder("Booking")}
-            className="w-full rounded-full bg-orange px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-dark"
+          <Link
+            href={AUTH_ROUTES.register}
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-orange w-full"
           >
-            Book a Service
-          </button>
+            Get started
+          </Link>
         </div>
       );
     }
 
     return (
       <div className="mt-5">
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5">
+        <div className="flex items-center gap-3 rounded-2xl border-2 border-navy bg-white p-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-ivory">
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-navy">{getDisplayName(user)}</p>
+            <p className="truncate text-sm font-bold text-navy">{getDisplayName(user)}</p>
             <p className="truncate text-xs text-muted">
               {roleLabel} · {accountStatus}
             </p>
@@ -309,29 +286,18 @@ export default function Navbar() {
         </div>
 
         <div className="mt-3 flex flex-col gap-2.5">
-          {user.role === "customer" && (
-            <button
-              type="button"
-              onClick={() => handlePlaceholder("Booking")}
-              className="w-full rounded-full bg-orange px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-dark"
-            >
-              Book a Service
-            </button>
-          )}
-          {user.role === "artisan" && (
-            <Link
-              href="/#services"
-              onClick={() => setMenuOpen(false)}
-              className="w-full rounded-full bg-teal-soft px-4 py-3 text-center text-sm font-semibold text-teal-dark"
-            >
-              Explore Services
-            </Link>
-          )}
+          <Link
+            href={roleLinks[0].href}
+            onClick={() => setMenuOpen(false)}
+            className="btn btn-primary w-full"
+          >
+            Go to dashboard
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-navy/15 px-4 py-3 text-sm font-semibold text-navy transition-colors hover:bg-navy/5 disabled:opacity-60"
+            className="btn btn-outline w-full"
           >
             <LogOut size={15} aria-hidden="true" />
             {loggingOut ? "Signing out…" : "Sign out"}
@@ -339,7 +305,7 @@ export default function Navbar() {
         </div>
 
         {user.role === "artisan" && !user.artisanVerified && (
-          <p className="mt-3 rounded-xl bg-orange/[0.08] px-3.5 py-2.5 text-xs leading-5 text-ink">
+          <p className="mt-3 rounded-xl bg-orange/[0.12] px-3.5 py-2.5 text-xs leading-5 text-ink">
             Verification pending: your artisan profile isn&apos;t eligible for
             bookings yet.
           </p>
@@ -349,22 +315,22 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-ivory/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b-2 border-navy bg-ivory/95 backdrop-blur-md">
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10"
+        className="container-x flex h-[76px] items-center justify-between gap-4"
       >
         <FixureLogo />
 
-        <div className="hidden items-center gap-6 xl:gap-8 lg:flex">
-          {navLinks.map((link) => (
-            <a
+        <div className="hidden items-center gap-1 lg:flex">
+          {PUBLIC_LINKS.map((link) => (
+            <Link
               key={link.href}
               href={link.href}
-              className="text-[15px] font-medium text-muted transition-colors hover:text-navy"
+              className="rounded-full px-4 py-2 text-[15px] font-bold text-ink/75 transition-colors hover:bg-navy/5 hover:text-navy"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -376,7 +342,7 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-navy transition-colors hover:border-teal/40 lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-white text-navy transition-colors hover:bg-ivory lg:hidden"
         >
           {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
@@ -385,18 +351,18 @@ export default function Navbar() {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-line bg-white px-5 pb-6 pt-2 shadow-lift sm:px-8 lg:hidden"
+          className="max-h-[calc(100vh-4.75rem)] overflow-y-auto border-t-2 border-navy bg-white px-5 pb-6 pt-2 shadow-lift sm:px-8 lg:hidden"
         >
           <div className="flex flex-col">
-            {navLinks.map((link) => (
-              <a
+            {PUBLIC_LINKS.map((link) => (
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="border-b border-line/70 py-3.5 text-base font-medium text-ink transition-colors hover:text-teal"
+                className="border-b border-line py-3.5 text-base font-bold text-navy transition-colors hover:text-teal-dark"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
           {renderMobileActions()}

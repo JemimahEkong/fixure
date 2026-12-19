@@ -10,7 +10,7 @@
  *     src/features/marketplace/data/seed.js (buildSeedData called at build time).
  *   - After bootstrap, the in-memory `marketplace` object is persisted to
  *     localStorage under NEXT_PUBLIC_MARKETPLACE_MODE_KEY
- *     (default: fixure.mock.marketplace.v1) so reloads keep the same seed.
+ *     (default: fixure.mock.marketplace.v2) so reloads keep the same seed.
  *   - In test environments (no browser), data stays in-memory only.
  */
 
@@ -23,7 +23,7 @@ function bootstrap() {
   if (marketplace) return marketplace;
 
   const stored = typeof window !== "undefined"
-    ? localStorage.getItem("fixure.mock.marketplace.v1")
+    ? localStorage.getItem("fixure.mock.marketplace.v2")
     : null;
 
   let parsed;
@@ -40,7 +40,7 @@ function bootstrap() {
     marketplace = buildSeedData({ now: new Date() });
     try {
       if (typeof window !== "undefined") {
-        localStorage.setItem("fixure.mock.marketplace.v1", JSON.stringify(marketplace));
+        localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(marketplace));
       }
     } catch {
       // localStorage may be unavailable (private mode, quota); in-memory only.
@@ -227,7 +227,7 @@ export function addBooking(booking) {
   const record = { ...booking, id };
   m.bookings = [...m.bookings, record];
   try {
-    localStorage.setItem("fixure.mock.marketplace.v1", JSON.stringify(m));
+    localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
   } catch {
     // ignore
   }
@@ -244,7 +244,7 @@ export function updateBookingStatus(bookingId, newStatus) {
   booking.status = newStatus;
   booking.updatedAt = new Date().toISOString();
   try {
-    localStorage.setItem("fixure.mock.marketplace.v1", JSON.stringify(m));
+    localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
   } catch {
     // ignore
   }
@@ -266,7 +266,7 @@ export function addReview(review) {
     b.id === review.bookingId ? { ...b, review: { ...review, id: `rv-${b.id}` } } : b
   );
   try {
-    localStorage.setItem("fixure.mock.marketplace.v1", JSON.stringify(m));
+    localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
   } catch {
     // ignore
   }
@@ -290,16 +290,15 @@ export function openDispute(dispute) {
     createdAt: new Date().toISOString(),
     resolvedAt: null,
   };
-  // Mark the booking as disputed
+  // Mark the booking as disputed and keep the dispute on its own store so it
+  // never pollutes the bookings list.
   booking.status = "DISPUTED";
   booking.updatedAt = new Date().toISOString();
-  m.bookings = m.bookings.map(b =>
-    b.id === booking.id ? { ...b, status: "DISPUTED" } : b
-  );
-  // Add dispute to bookings array
-  m.bookings = [...m.bookings, record];
+  booking.dispute = record;
+  if (!Array.isArray(m.disputes)) m.disputes = [];
+  m.disputes = [...m.disputes.filter(d => d.id !== record.id), record];
   try {
-    localStorage.setItem("fixure.mock.marketplace.v1", JSON.stringify(m));
+    localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
   } catch {
     // ignore
   }
@@ -309,24 +308,19 @@ export function openDispute(dispute) {
 /**
  * Resolve a dispute (mock).
  */
-export function resolveDispute(disputeId, resolution) {
+export function resolveDispute(disputeId, resolution = {}) {
   const m = ensureMarketplace();
-  const dispute = m.bookings.find(b => b.id === disputeId); // misuse: bookings array holds disputes too after openDispute
-  // Actually disputes are stored as separate records added via openDispute;
-  // we search the bookings array for a dispute record added earlier.
-  // For simplicity, look through all bookings for a dispute id prefix.
-  let foundDispute = null;
-  let foundBooking = null;
-  for (const b of m.bookings) {
-    if (b.id.startsWith("ds-")) {
-      if (b.id === disputeId || (foundDispute && !foundBooking)) {
-        // This is getting convoluted; let's just search the whole state.
-      }
-    }
+  if (!Array.isArray(m.disputes)) m.disputes = [];
+  const dispute = m.disputes.find(d => d.id === disputeId);
+  if (!dispute) return null;
+  dispute.status = resolution.status || "RESOLVED";
+  dispute.resolvedAt = resolution.resolvedAt || new Date().toISOString();
+  try {
+    localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
+  } catch {
+    // ignore
   }
-  // Better approach: keep a separate disputes list in marketplace state.
-  // Since we're mock-only, restructure lightly.
-  return { status: "not-implemented", message: "Use addBooking/updateBookingStatus for mock status changes; disputes need a dedicated store" };
+  return { ...dispute };
 }
 
 /** ------------------------------------------------------------------ */

@@ -1,7 +1,7 @@
 export const INPUT_CLASSES =
-  "h-12 w-full rounded-xl border bg-white text-[15px] text-ink placeholder:text-muted/55 transition-colors focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted";
+  "h-12 w-full rounded-2xl border-2 bg-white text-[15px] text-ink placeholder:text-muted/55 transition-colors focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted";
 
-export const INPUT_OK = "border-line hover:border-navy/20 focus:border-teal focus:ring-teal/10";
+export const INPUT_OK = "border-navy/15 hover:border-navy/30 focus:border-teal focus:ring-teal/10";
 export const INPUT_ERROR = "border-danger/50 focus:border-danger focus:ring-danger/10";
 
 export default function FormField({

@@ -1,43 +1,72 @@
-import { Info } from "lucide-react";
+"use client";
 
+import Link from "next/link";
+import useEmblaCarousel from "embla-carousel-react";
+import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import { SAMPLE_ARTISANS } from "@/data/artisans";
 import ArtisanCard from "./ArtisanCard";
 
 export default function FeaturedArtisans() {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
+
   return (
-    <section id="artisans" className="bg-ivory py-20 sm:py-24 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
-              Meet the professionals
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-[-0.01em] text-navy sm:text-4xl lg:text-[2.6rem]">
-              Featured artisans
-            </h2>
-            <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted">
-              A glimpse of how verified Fixure professionals show up — starting
-              rates, checked job history and clear credentials.
+    <section id="artisans" className="section-pad bg-[#F1EFE6]">
+      <div className="container-x">
+        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <h2 className="type-h2 text-navy">Meet the hands behind the work.</h2>
+            <p className="mt-3 type-lead">
+              A glimpse of the professionals you&apos;ll find on Fixure — real
+              trades, clear rates and a track record you can check.
             </p>
           </div>
 
-          <p className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted md:self-auto">
-            <Info size={13} aria-hidden="true" />
-            Sample profiles only
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={() => emblaApi?.scrollPrev()}
+                aria-label="Previous artisans"
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-white text-navy transition-colors hover:bg-navy hover:text-ivory"
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => emblaApi?.scrollNext()}
+                aria-label="Next artisans"
+                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-navy bg-white text-navy transition-colors hover:bg-navy hover:text-ivory"
+              >
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <Link href="/artisans" className="btn btn-navy">
+              View all artisans
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SAMPLE_ARTISANS.map((artisan) => (
-            <ArtisanCard key={artisan.id} artisan={artisan} />
-          ))}
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="-ml-4 flex touch-pan-y">
+            {SAMPLE_ARTISANS.map((artisan) => (
+              <div
+                key={artisan.id}
+                className="min-w-0 shrink-0 grow-0 basis-[86%] pl-4 sm:basis-[48%] lg:basis-[31.5%]"
+              >
+                <div className="h-full pb-3">
+                  <ArtisanCard artisan={artisan} />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <p className="mt-6 flex items-start gap-2 text-xs leading-5 text-muted">
+        <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
-            Sample data — these profiles are illustrative and do not represent
-            real registered Fixure artisans.
+            Sample profiles — these artisans are illustrative examples and do
+            not represent real registered Fixure professionals.
           </span>
         </p>
       </div>

@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import Reveal from "./Reveal";
 
 const TRUST_ITEMS = [
   {
@@ -48,48 +49,50 @@ const TRUST_ITEMS = [
 
 export default function TrustSection() {
   return (
-    <section id="trust" className="scroll-mt-20 bg-navy py-20 text-ivory sm:py-24 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    <section id="trust" className="section-pad bg-navy text-ivory">
+      <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="lg:pt-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange">
+          <Reveal>
+            <p className="inline-flex items-center gap-2 rounded-full border-2 border-ivory/25 px-4 py-1.5 text-[13px] font-bold text-teal-soft">
+              <span className="h-2 w-2 rounded-full bg-orange" aria-hidden="true" />
               Trust by design
             </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.01em] sm:text-4xl lg:text-[2.75rem]">
+            <h2 className="mt-5 type-h2 text-ivory">
               Trust isn&apos;t a badge.
               <br />
-              It&apos;s how Fixure works.
+              <span className="text-orange">It&apos;s how Fixure works.</span>
             </h2>
-            <p className="mt-5 max-w-md text-[15px] leading-7 text-ivory/70">
+            <p className="mt-5 max-w-md text-[16px] leading-7 text-ivory/70">
               The hardest part of hiring a stranger isn&apos;t finding someone —
               it&apos;s knowing they&apos;ll show up and do the job properly.
               Every layer of Fixure is built to answer that worry.
             </p>
 
-            <blockquote className="mt-8 max-w-md border-l-2 border-teal pl-4 text-sm leading-6 text-ivory/60">
+            <blockquote className="mt-8 max-w-md border-l-4 border-teal pl-5 text-[15px] font-medium leading-7 text-teal-soft">
               Every profile you see has passed the same checks. And if something
               goes wrong, we help make it right.
             </blockquote>
-          </div>
+          </Reveal>
 
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {TRUST_ITEMS.map(({ Icon, title, description }) => (
-              <li
+          <div className="grid gap-4 sm:grid-cols-2">
+            {TRUST_ITEMS.map(({ Icon, title, description }, index) => (
+              <Reveal
                 key={title}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors duration-200 hover:bg-white/[0.07]"
+                delay={index * 0.04}
+                className="rounded-[24px] border-2 border-ivory/15 bg-white/[0.05] p-5 transition-colors duration-200 hover:border-teal/60 hover:bg-white/[0.08]"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal/25 text-teal-soft">
-                  <Icon size={19} aria-hidden="true" />
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal text-navy">
+                  <Icon size={20} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-[15px] font-semibold text-ivory">
+                <h3 className="mt-4 text-[16px] font-extrabold tracking-[-0.02em] text-ivory">
                   {title}
                 </h3>
-                <p className="mt-1.5 text-sm leading-6 text-ivory/60">
+                <p className="mt-1.5 text-sm leading-6 text-ivory/65">
                   {description}
                 </p>
-              </li>
+              </Reveal>
             ))}
-          </ul>
+          </div>
         </div>
       </div>
     </section>

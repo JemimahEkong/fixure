@@ -4,7 +4,7 @@
  * This file is the single source of truth for mock marketplace data used by
  * the mock API adapter and service layer. It is initialised once at build
  * time via `buildSeedData({now})` and stored under
- * `NEXT_PUBLIC_MARKETPLACE_MODE=mock` as `fixure.mock.marketplace.v1` in
+ * `NEXT_PUBLIC_MARKETPLACE_MODE=mock` as `fixure.mock.marketplace.v2` in
  * localStorage (or in-memory for test environments).
  *
  * Real adapters must import from the service layer (`marketplace-service.js`)
@@ -69,12 +69,12 @@ function buildBooking(id, artisanId, customerId, status, created) {
     artisanId,
     customerId,
     serviceCategory: "plumbing", // simplified; UI maps via category slug
-    serviceLocation: "Austin, TX",
+    serviceLocation: "Lekki, Lagos",
     status,
     createdAt: created,
     quote: {
-      amount: Math.floor(Math.random() * 300) + 80, // 80–380
-      currency: "USD",
+      amount: Math.floor(Math.random() * 40000) + 5000, // ₦5,000–₦45,000
+      currency: "NGN",
       validUntil: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
     },
     progressSteps: ["REQUESTED", "QUOTE_SUBMITTED", "CONFIRMED", "ARTISAN_ON_THE_WAY", "IN_PROGRESS", "AWAITING_CUSTOMER_CONFIRMATION", "COMPLETED"].slice(0, Math.max(1, Math.round(Math.random() * 7))),
@@ -164,9 +164,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Okafor Electrical",
         category: "electrical",
-        location: "Austin, TX",
+        location: "Ikeja, Lagos",
         completedJobs: 97,
-        startingPrice: "$75/hr",
+        startingPrice: "₦12,000/hr",
         tone: "orange",
       }),
       // Electrical (verified)
@@ -175,12 +175,12 @@ export function buildSeedData({ now } = { now: new Date() }) {
         lastName: "Nguyen",
         email: "sam@fixure.test",
         verified: true,
-        businessName: "Nguyen Electrical",
-        category: "electrical",
-        location: "Austin, TX",
+        businessName: "Nguyen Plumbing",
+        category: "plumbing",
+        location: "Lekki, Lagos",
         completedJobs: 63,
-        startingPrice: "$85/hr",
-        tone: "orange",
+        startingPrice: "₦12,000/hr",
+        tone: "teal",
       }),
       // AC Repairs (verified)
       buildArtisan("art-3", {
@@ -190,9 +190,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Ramirez AC",
         category: "ac-repairs",
-        location: "Miami, FL",
+        location: "Victoria Island, Lagos",
         completedJobs: 42,
-        startingPrice: "$95/hr",
+        startingPrice: "₦18,000/hr",
         tone: "sky",
       }),
       // Painting (verified)
@@ -203,9 +203,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Cole Painting",
         category: "painting",
-        location: "Nashville, TN",
+        location: "Yaba, Lagos",
         completedJobs: 112,
-        startingPrice: "$65/hr",
+        startingPrice: "₦10,000/hr",
         tone: "orange",
       }),
       // Carpentry (verified)
@@ -216,9 +216,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Wang Carpentry",
         category: "carpentry",
-        location: "Portland, OR",
+        location: "Gbagada, Lagos",
         completedJobs: 55,
-        startingPrice: "$70/hr",
+        startingPrice: "₦11,000/hr",
         tone: "amber",
       }),
       // Cleaning (verified)
@@ -229,9 +229,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Santos Cleaning",
         category: "cleaning",
-        location: "Houston, TX",
+        location: "Surulere, Lagos",
         completedJobs: 78,
-        startingPrice: "$45/hr",
+        startingPrice: "₦7,500/hr",
         tone: "teal",
       }),
       // Mechanics (verified)
@@ -242,22 +242,22 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Miller Mechanics",
         category: "mechanics",
-        location: "Chicago, IL",
+        location: "Ikorodu, Lagos",
         completedJobs: 34,
-        startingPrice: "$110/hr",
+        startingPrice: "₦20,000/hr",
         tone: "navy",
       }),
       // Plumbing (pending verification)
       buildArtisan("art-8", {
-        firstName: "priya-nair",
-        lastName: "",
+        firstName: "Priya",
+        lastName: "Nair",
         email: "pending.artisan@fixure.test",
         verified: false,
         businessName: "Nair Carpentry",
         category: "carpentry",
-        location: "Portland, OR",
+        location: "Gbagada, Lagos",
         completedJobs: 12,
-        startingPrice: "$70/hr",
+        startingPrice: "₦11,000/hr",
         tone: "amber",
       }),
       // Electrical (pending verification)
@@ -268,9 +268,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: false,
         businessName: "Coleman Electrical",
         category: "electrical",
-        location: "Austin, TX",
+        location: "Lekki, Lagos",
         completedJobs: 8,
-        startingPrice: "$80/hr",
+        startingPrice: "₦14,000/hr",
         tone: "orange",
       }),
       // AC Repairs (verified, featured)
@@ -281,9 +281,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Patel AC",
         category: "ac-repairs",
-        location: "Miami, FL",
+        location: "Victoria Island, Lagos",
         completedJobs: 88,
-        startingPrice: "$90/hr",
+        startingPrice: "₦17,000/hr",
         tone: "sky",
       }),
       // Painting (verified)
@@ -294,9 +294,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Chen Painting",
         category: "painting",
-        location: "Nashville, TN",
+        location: "Yaba, Lagos",
         completedJobs: 47,
-        startingPrice: "$60/hr",
+        startingPrice: "₦9,500/hr",
         tone: "orange",
       }),
       // Carpentry (verified)
@@ -305,12 +305,12 @@ export function buildSeedData({ now } = { now: new Date() }) {
         lastName: "Taylor",
         email: "marcus@fixure.test",
         verified: true,
-        businessName: "Taylor Carpentry",
-        category: "carpentry",
-        location: "Portland, OR",
+        businessName: "Taylor Plumbing",
+        category: "plumbing",
+        location: "Surulere, Lagos",
         completedJobs: 31,
-        startingPrice: "$75/hr",
-        tone: "amber",
+        startingPrice: "₦11,500/hr",
+        tone: "teal",
       }),
       // Cleaning (verified)
       buildArtisan("art-13", {
@@ -320,9 +320,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Gomez Cleaning",
         category: "cleaning",
-        location: "Houston, TX",
+        location: "Surulere, Lagos",
         completedJobs: 66,
-        startingPrice: "$50/hr",
+        startingPrice: "₦8,000/hr",
         tone: "teal",
       }),
       // Mechanics (verified)
@@ -333,9 +333,9 @@ export function buildSeedData({ now } = { now: new Date() }) {
         verified: true,
         businessName: "Huang Auto",
         category: "mechanics",
-        location: "San Diego, CA",
+        location: "Lekki, Lagos",
         completedJobs: 22,
-        startingPrice: "$120/hr",
+        startingPrice: "₦22,000/hr",
         tone: "navy",
       }),
     ],
@@ -408,7 +408,7 @@ export function buildSeedData({ now } = { now: new Date() }) {
       averageRating: 4.2,
     },
     // Mock persistence key (only used in mock mode; real mode reads from API)
-    mockPersistenceKey: "fixure.mock.marketplace.v1",
+    mockPersistenceKey: "fixure.mock.marketplace.v2",
     // Generated at
     generatedAt: typeof now === "object" ? now : new Date(now),
   };

@@ -1,18 +1,20 @@
 "use client";
 
-import FixureLogo from "./Logo";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import FixureLogo from "./Logo";
 
 const EXPLORE_LINKS = [
-  { label: "Home", href: "#top" },
-  { label: "Explore Services", href: "#services" },
-  { label: "Find Artisans", href: "#artisans" },
-  { label: "How It Works", href: "#how-it-works" },
+  { label: "Home", href: "/" },
+  { label: "Find an artisan", href: "/artisans" },
+  { label: "Services", href: "/#services" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "Trust & safety", href: "/#trust" },
 ];
 
 const SERVICE_LINKS = [
   { label: "Plumbing", href: "/services/plumbing" },
-  { label: "Electrical Repairs", href: "/services/electrical" },
+  { label: "Electrical Repairs", href: "/services/electrical-repairs" },
   { label: "AC Repairs", href: "/services/ac-repairs" },
   { label: "Painting", href: "/services/painting" },
   { label: "Carpentry", href: "/services/carpentry" },
@@ -48,13 +50,37 @@ function SocialGlyph({ name }) {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-navy text-ivory">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+    <footer className="bg-navy text-ivory">
+      {/* CTA band */}
+      <div className="border-b border-white/10">
+        <div className="container-x flex flex-col items-start justify-between gap-6 py-12 lg:flex-row lg:items-center lg:py-16">
+          <div>
+            <h2 className="type-h2 max-w-xl text-ivory">
+              Got a job that needs doing?
+            </h2>
+            <p className="mt-3 max-w-lg text-[15px] leading-7 text-ivory/65">
+              Find a verified artisan in minutes — browse free, then request a
+              quote when you&apos;re ready.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/artisans" className="btn btn-orange">
+              Find an artisan
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href="/register" className="btn btn-light">
+              Get started
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-x py-14 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
           {/* Brand */}
           <div>
             <FixureLogo variant="light" />
-            <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/60">
+            <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/65">
               Skilled hands, verified before they arrive. Fixure connects you
               with accountable artisans for the jobs your home needs doing.
             </p>
@@ -67,7 +93,7 @@ export default function Footer() {
                   onClick={(event) => event.preventDefault()}
                   aria-label={`Fixure on ${label} (placeholder)`}
                   title={`${label} — placeholder`}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ivory/70 transition-colors hover:border-teal hover:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-ivory/70 transition-colors hover:border-teal hover:text-white"
                 >
                   <SocialGlyph name={label} />
                 </a>
@@ -77,18 +103,16 @@ export default function Footer() {
 
           {/* Explore */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/50">
-              Explore
-            </h3>
+            <h3 className="text-[13px] font-extrabold text-teal-soft">Explore</h3>
             <ul className="mt-4 space-y-2.5">
               {EXPLORE_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a
+                  <Link
                     href={link.href}
                     className="text-sm text-ivory/75 transition-colors hover:text-white"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -96,9 +120,7 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/50">
-              Services
-            </h3>
+            <h3 className="text-[13px] font-extrabold text-teal-soft">Services</h3>
             <ul className="mt-4 space-y-2.5">
               {SERVICE_LINKS.map((service) => (
                 <li key={service.label}>
@@ -115,16 +137,14 @@ export default function Footer() {
 
           {/* Contact placeholder */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-ivory/50">
-              Contact
-            </h3>
+            <h3 className="text-[13px] font-extrabold text-teal-soft">Contact</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
               <li>Support details coming soon</li>
               <li>
                 hello@fixure.example{" "}
                 <span className="text-ivory/40">(placeholder)</span>
               </li>
-              <li className="text-ivory/50">Support hours to be confirmed</li>
+              <li className="text-ivory/50">Lagos, Nigeria</li>
             </ul>
           </div>
         </div>
@@ -132,8 +152,8 @@ export default function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-ivory/50 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Fixure. All rights reserved.</p>
           <p>
-            Preview milestone — accounts use mock authentication; search and
-            booking are still visual placeholders.
+            Preview milestone — sample data and mock authentication; no real
+            payments are taken.
           </p>
         </div>
       </div>
