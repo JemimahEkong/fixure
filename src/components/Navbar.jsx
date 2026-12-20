@@ -315,7 +315,8 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-navy bg-ivory/95 backdrop-blur-md">
+    <>
+    <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-navy bg-ivory/95 backdrop-blur-md">
       <nav
         aria-label="Primary"
         className="container-x flex h-[76px] items-center justify-between gap-4"
@@ -379,5 +380,7 @@ export default function Navbar() {
         </div>
       )}
     </header>
+    <div className="h-[78px] shrink-0" aria-hidden="true" />
+    </>
   );
 }

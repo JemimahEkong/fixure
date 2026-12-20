@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin } from "lucide-react";
 import FixureLogo from "./Logo";
+import { useAuth } from "@/hooks/useAuth";
 
 const EXPLORE_LINKS = [
   { label: "Home", href: "/" },
@@ -28,6 +29,9 @@ const LEGAL_LINKS = [
 ];
 
 export default function Footer() {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return null;
+
   return (
     <footer className="bg-navy text-ivory">
       {/* CTA band */}
