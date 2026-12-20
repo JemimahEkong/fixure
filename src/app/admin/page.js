@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck,
   CalendarDays,
+  CheckCircle2,
   CircleAlert,
   ClipboardList,
+  ExternalLink,
+  RefreshCw,
   ShieldCheck,
   Users,
+  XCircle,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { marketplace, getMode } from "@/features/marketplace/marketplace-service";
-import { getBookingStatusMeta } from "@/features/marketplace/constants/marketplace";
+import { marketplace } from "@/features/marketplace/marketplace-service";
+import { getBookingStatusMeta, getDisputeStatusMeta } from "@/features/marketplace/constants/marketplace";
 import { getCategoryName } from "@/features/marketplace/constants/categories";
 import ArtisanAvatar from "@/components/ArtisanAvatar";
 import { getArtisanDisplayName } from "@/lib/avatar";
@@ -47,31 +51,44 @@ export default function AdminDashboard() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [actionSuccess, setActionSuccess] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [resolutionNotes, setResolutionNotes] = useState({});
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    setError(null);
+    const [a, b, c] = await Promise.all([
+      marketplace.getArtisans({ includeUnverified: "true" }),
+      marketplace.getBookings(),
+      marketplace.getCustomers(),
+    ]);
+    setArtisans(a);
+    setBookings(b);
+    setCustomers(c);
+  }, [user]);
 
   useEffect(() => {
-    async function load() {
+    let active = true;
+    async function init() {
       try {
-        if (!user) return;
-        const [a, b, c] = await Promise.all([
-          marketplace.getArtisans(),
-          marketplace.getBookings(),
-          marketplace.getCustomers(),
-        ]);
-        setArtisans(a);
-        setBookings(b);
-        setCustomers(c);
+        await load();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load admin data");
+        if (active) setError(e instanceof Error ? e.message : "Failed to load admin data");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
-    load();
-  }, [user]);
+    init();
+    return () => {
+      active = false;
+    };
+  }, [load]);
 
   const disputes = useMemo(
     () => bookings.filter((b) => b.status === "DISPUTED" || b.dispute),
-    [bookings],
+    [bookings]
   );
 
   const stats = {
@@ -80,8 +97,47 @@ export default function AdminDashboard() {
     pendingVerificationArtisans: artisans.filter((a) => !a.artisanVerified).length,
     totalBookings: bookings.length,
     totalCustomers: customers.length,
-    totalDisputes: disputes.length,
+    totalDisputes: disputes.filter((b) => !["RESOLVED", "REJECTED", "CLOSED"].includes(b.dispute?.status)).length,
   };
+
+  async function handleVerificationDecision(artisanId, status) {
+    if (busyId) return;
+    setBusyId(artisanId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await marketplace.reviewArtisanVerification(artisanId, status);
+      setActionSuccess(
+        status === "VERIFIED"
+          ? "Artisan approved and now live for customer bookings."
+          : `Artisan verification status updated to ${status.toLowerCase()}.`
+      );
+      await load();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Could not update artisan verification.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDisputeDecision(disputeId, status) {
+    if (busyId) return;
+    setBusyId(disputeId);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await marketplace.resolveDispute(disputeId, {
+        status,
+        resolutionNote: resolutionNotes[disputeId] || "",
+      });
+      setActionSuccess(`Dispute marked as ${status.toLowerCase()}.`);
+      await load();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Could not update dispute.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -97,8 +153,19 @@ export default function AdminDashboard() {
     return (
       <section className="bg-ivory py-16">
         <div className="container-x">
-          <div className="rounded-2xl border-2 border-danger/30 bg-danger-soft p-6 font-medium text-danger">
-            {error}
+          <div className="flex flex-col gap-4 rounded-2xl border-2 border-danger/30 bg-danger-soft p-6 font-medium text-danger sm:flex-row sm:items-center sm:justify-between">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                load().finally(() => setLoading(false));
+              }}
+              className="btn btn-outline !min-h-[40px] !py-2 text-xs"
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              Retry
+            </button>
           </div>
         </div>
       </section>
@@ -116,8 +183,7 @@ export default function AdminDashboard() {
           </p>
           <h1 className="mt-4 type-page text-ivory">Fixure administration</h1>
           <p className="mt-2 max-w-2xl text-[15px] leading-7 text-ivory/65">
-            A restrained overview of artisans, verification status, bookings
-            and disputes across the marketplace.
+            Verify artisan identities, monitor live bookings, and resolve customer disputes across the marketplace.
           </p>
         </div>
 
@@ -127,31 +193,35 @@ export default function AdminDashboard() {
             { label: "Artisans", value: stats.totalArtisans, sub: `${stats.verifiedArtisans} verified · ${stats.pendingVerificationArtisans} pending`, Icon: Users },
             { label: "Bookings", value: stats.totalBookings, sub: "all statuses", Icon: ClipboardList },
             { label: "Customers", value: stats.totalCustomers, sub: "registered accounts", Icon: BadgeCheck },
-            { label: "Disputes", value: stats.totalDisputes, sub: "need review", Icon: CircleAlert },
+            { label: "Open disputes", value: stats.totalDisputes, sub: "need review", Icon: CircleAlert },
           ].map(({ label, value, sub, Icon }) => (
-            <div
-              key={label}
-              className="rounded-[24px] border-2 border-navy bg-white p-5"
-            >
+            <div key={label} className="rounded-[24px] border-2 border-navy bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-muted">
-                  {label}
-                </p>
+                <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-muted">{label}</p>
                 <Icon size={18} className="text-teal-dark" aria-hidden="true" />
               </div>
-              <p className="mt-2 font-display text-3xl font-extrabold leading-none text-navy">
-                {value}
-              </p>
+              <p className="mt-2 font-display text-3xl font-extrabold leading-none text-navy">{value}</p>
               <p className="mt-1.5 text-xs font-medium text-muted">{sub}</p>
             </div>
           ))}
         </div>
 
+        {actionSuccess && (
+          <div className="mt-5 rounded-2xl border-2 border-teal bg-teal-soft p-4 text-sm font-semibold text-navy">
+            {actionSuccess}
+          </div>
+        )}
+        {actionError && (
+          <div className="mt-5 rounded-2xl border-2 border-danger/30 bg-danger-soft p-4 text-sm font-semibold text-danger">
+            {actionError}
+          </div>
+        )}
+
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          {/* Artisan registry */}
+          {/* Artisan registry & verification actions */}
           <div className="rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="type-h3 text-navy">Artisan registry</h2>
+              <h2 className="type-h3 text-navy">Artisan verification queue</h2>
               <span className="chip text-xs">{artisans.length}</span>
             </div>
             {artisans.length === 0 ? (
@@ -159,79 +229,166 @@ export default function AdminDashboard() {
             ) : (
               <ul className="mt-4 divide-y divide-navy/10">
                 {artisans.map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 py-3">
-                    <ArtisanAvatar artisan={a} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-navy">
-                        {getArtisanDisplayName(a)}
-                      </p>
-                      <p className="truncate text-xs text-muted">
-                        {getCategoryName(a.primaryServiceCategory)} ·{" "}
-                        {a.serviceLocation || "Lagos"}
-                      </p>
+                  <li key={a.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ArtisanAvatar artisan={a} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-navy">
+                          {getArtisanDisplayName(a)}
+                        </p>
+                        <p className="truncate text-xs text-muted">
+                          {getCategoryName(a.primaryServiceCategory)} · {a.serviceLocation || "Lagos"}
+                        </p>
+                        {Array.isArray(a.verificationDocuments) && a.verificationDocuments.length > 0 && (
+                          <div className="mt-1.5 flex flex-wrap gap-2">
+                            {a.verificationDocuments.map((doc) => (
+                              <a
+                                key={doc.id}
+                                href={doc.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-navy/5 px-2.5 py-0.5 text-[11px] font-bold text-navy hover:bg-teal-soft"
+                              >
+                                {doc.documentType.replaceAll("_", " ")}
+                                <ExternalLink size={11} aria-hidden="true" />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                        a.artisanVerified
-                          ? "bg-success-soft text-success"
-                          : "bg-orange/20 text-orange-dark"
-                      }`}
-                    >
-                      {a.artisanVerified ? "Verified" : "Pending"}
-                    </span>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          a.artisanVerified
+                            ? "bg-success-soft text-success"
+                            : "bg-orange/20 text-orange-dark"
+                        }`}
+                      >
+                        {a.artisanVerified ? "Verified" : a.artisanVerification || "Pending"}
+                      </span>
+
+                      {!a.artisanVerified ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busyId === a.id}
+                            onClick={() => handleVerificationDecision(a.id, "VERIFIED")}
+                            className="btn btn-primary !min-h-[34px] !px-3 !py-1 text-xs"
+                          >
+                            <CheckCircle2 size={13} aria-hidden="true" />
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === a.id}
+                            onClick={() => handleVerificationDecision(a.id, "REJECTED")}
+                            className="btn btn-outline !min-h-[34px] !px-3 !py-1 text-xs"
+                          >
+                            <XCircle size={13} aria-hidden="true" />
+                            Reject
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busyId === a.id}
+                          onClick={() => handleVerificationDecision(a.id, "MORE_INFORMATION_REQUIRED")}
+                          className="btn btn-outline !min-h-[34px] !px-3 !py-1 text-xs"
+                        >
+                          Revoke
+                        </button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
             )}
           </div>
 
-          {/* Verification info */}
+          {/* Disputes resolution */}
           <div className="space-y-6">
             <div className="rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
-              <h2 className="type-h3 text-navy">Verification</h2>
-              <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between rounded-2xl bg-teal-soft px-4 py-3">
-                  <span className="text-sm font-bold text-navy">Verified artisans</span>
-                  <span className="font-display text-xl font-extrabold text-teal-dark">
-                    {stats.verifiedArtisans}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl bg-orange/15 px-4 py-3">
-                  <span className="text-sm font-bold text-navy">Pending review</span>
-                  <span className="font-display text-xl font-extrabold text-orange-dark">
-                    {stats.pendingVerificationArtisans}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-4 text-xs leading-5 text-muted">
-                Unverified artisans cannot receive bookings. Verification
-                decisions are handled by the Fixure team through the backend.
-              </p>
-            </div>
-
-            {/* Disputes */}
-            <div className="rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
-              <h2 className="type-h3 text-navy">Disputes</h2>
+              <h2 className="type-h3 text-navy">Dispute resolution</h2>
               {disputes.length === 0 ? (
-                <p className="mt-3 text-sm text-muted">No open disputes.</p>
+                <p className="mt-3 text-sm text-muted">No disputes recorded.</p>
               ) : (
-                <ul className="mt-4 space-y-3">
-                  {disputes.map((b) => (
-                    <li
-                      key={b.id}
-                      className="rounded-2xl border-2 border-danger/25 bg-danger-soft/60 px-4 py-3"
-                    >
-                      <p className="text-sm font-bold text-navy">
-                        {getCategoryName(b.serviceCategory)} · {b.serviceLocation || "Lagos"}
-                      </p>
-                      <p className="mt-0.5 text-xs font-medium text-danger">
-                        {(b.dispute?.reason || "Reported issue").replaceAll("_", " ").toLowerCase()}
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted">
-                        Booking {b.id} · {formatNaira(b.quote?.amount)}
-                      </p>
-                    </li>
-                  ))}
+                <ul className="mt-4 space-y-4">
+                  {disputes.map((b) => {
+                    const d = b.dispute;
+                    const dMeta = getDisputeStatusMeta(d?.status);
+                    const isClosed = ["RESOLVED", "REJECTED", "CLOSED"].includes(d?.status);
+                    return (
+                      <li
+                        key={b.id}
+                        className="rounded-2xl border-2 border-navy/15 bg-ivory/70 p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-bold text-navy">
+                            {getCategoryName(b.serviceCategory)} · {b.serviceLocation || "Lagos"}
+                          </p>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${TONE_CLASSES[dMeta.tone] || TONE_CLASSES.muted}`}>
+                            {dMeta.label}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs font-semibold text-danger">
+                          {(d?.reason || "Reported issue").replaceAll("_", " ").toLowerCase()}
+                        </p>
+                        {d?.details && (
+                          <p className="mt-1 text-xs text-ink/75">{d.details}</p>
+                        )}
+                        <p className="mt-1 text-[11px] text-muted">
+                          Booking {b.id.slice(0, 8)}… · {b.quote?.amount ? formatNaira(b.quote.amount) : "No quote"}
+                        </p>
+
+                        {d && !isClosed && (
+                          <div className="mt-3 space-y-2 border-t border-dashed border-navy/15 pt-3">
+                            <input
+                              type="text"
+                              value={resolutionNotes[d.id] || ""}
+                              onChange={(e) =>
+                                setResolutionNotes((prev) => ({ ...prev, [d.id]: e.target.value }))
+                              }
+                              placeholder="Admin resolution note…"
+                              className="field !min-h-[38px] !py-1.5 text-xs"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={busyId === d.id}
+                                onClick={() => handleDisputeDecision(d.id, "RESOLVED")}
+                                className="btn btn-primary !min-h-[34px] !px-3 !py-1 text-xs"
+                              >
+                                Resolve
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === d.id}
+                                onClick={() => handleDisputeDecision(d.id, "REJECTED")}
+                                className="btn btn-outline !min-h-[34px] !px-3 !py-1 text-xs"
+                              >
+                                Reject
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === d.id}
+                                onClick={() => handleDisputeDecision(d.id, "CLOSED")}
+                                className="btn btn-outline !min-h-[34px] !px-3 !py-1 text-xs"
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {d?.resolutionNote && (
+                          <p className="mt-2 rounded-xl bg-white px-3 py-2 text-xs text-navy">
+                            <strong>Resolution:</strong> {d.resolutionNote}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -241,38 +398,34 @@ export default function AdminDashboard() {
         {/* Booking management */}
         <div className="mt-8 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="type-h3 text-navy">Booking management</h2>
+            <h2 className="type-h3 text-navy">Live bookings</h2>
             <span className="chip text-xs">{bookings.length}</span>
           </div>
           {bookings.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">No bookings found.</p>
+            <p className="mt-4 text-sm text-muted">No bookings yet.</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[600px] text-left text-sm">
                 <thead>
-                  <tr className="border-b-2 border-navy/10 text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted">
-                    <th className="py-2 pr-3">Booking</th>
-                    <th className="py-2 pr-3">Category</th>
-                    <th className="py-2 pr-3">Location</th>
-                    <th className="py-2 pr-3">Quote</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2">Date</th>
+                  <tr className="border-b-2 border-navy/10 text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
+                    <th className="py-2.5 pr-4">Booking</th>
+                    <th className="py-2.5 pr-4">Category</th>
+                    <th className="py-2.5 pr-4">Location</th>
+                    <th className="py-2.5 pr-4">Quote</th>
+                    <th className="py-2.5 pr-4">Status</th>
+                    <th className="py-2.5">Date</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-navy/10">
                   {bookings.map((b) => (
-                    <tr key={b.id} className="border-b border-navy/10 last:border-b-0">
-                      <td className="py-3 pr-3 font-mono text-xs font-semibold text-navy">
-                        {b.id}
+                    <tr key={b.id}>
+                      <td className="py-3 pr-4 font-mono text-xs font-bold text-navy">{b.id.slice(0, 8)}</td>
+                      <td className="py-3 pr-4 font-semibold text-navy">{getCategoryName(b.serviceCategory)}</td>
+                      <td className="py-3 pr-4 text-muted">{b.serviceLocation}</td>
+                      <td className="py-3 pr-4 font-bold text-navy">
+                        {b.quote?.amount ? formatNaira(b.quote.amount) : "—"}
                       </td>
-                      <td className="py-3 pr-3 font-medium text-ink">
-                        {getCategoryName(b.serviceCategory)}
-                      </td>
-                      <td className="py-3 pr-3 text-muted">{b.serviceLocation || "—"}</td>
-                      <td className="py-3 pr-3 font-semibold text-navy">
-                        {b.quote?.amount != null ? formatNaira(b.quote.amount) : "—"}
-                      </td>
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pr-4">
                         <StatusChip status={b.status} />
                       </td>
                       <td className="py-3 text-xs text-muted">
@@ -288,13 +441,6 @@ export default function AdminDashboard() {
             </div>
           )}
         </div>
-
-        <p className="mode-pill mt-8">
-          Mode: {getMode()} —{" "}
-          {getMode() === "mock"
-            ? "Sample data only; no real bookings, emails or payments."
-            : "Connected to backend."}
-        </p>
       </div>
     </section>
   );

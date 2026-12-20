@@ -7,8 +7,12 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  Copy,
+  KeyRound,
   MapPin,
   Plus,
+  RefreshCw,
+  ShieldCheck,
   Star,
   TriangleAlert,
 } from "lucide-react";
@@ -98,6 +102,14 @@ export default function CustomerDashboard() {
   const [reviewComment, setReviewComment] = useState("");
   const [reportFor, setReportFor] = useState(null);
   const [reportReason, setReportReason] = useState("QUALITY_ISSUE");
+  const [copiedCode, setCopiedCode] = useState(null);
+
+  function copyGatePass(code, artisanName) {
+    const text = `Fixure Estate Gate-Pass: ${code} — Verified Artisan: ${artisanName}`;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2500);
+  }
 
   const refresh = useCallback(async () => {
     if (!user) return;
@@ -252,6 +264,61 @@ export default function CustomerDashboard() {
             </p>
           </div>
         </div>
+
+        {/* Itemized quotation breakdown + direct payment MVP notice */}
+        {b.quote && (
+          <div className="mt-4 rounded-2xl border-2 border-navy/10 bg-ivory/70 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold uppercase tracking-[0.08em] text-navy">
+                Itemized Quotation
+              </span>
+              {b.quote.validUntil && (
+                <span className="text-muted">
+                  Valid until {new Date(b.quote.validUntil).toLocaleDateString()}
+                </span>
+              )}
+            </div>
+            {(b.quote.laborAmount > 0 || b.quote.materialsAmount > 0) && (
+              <div className="mt-2 flex flex-wrap gap-4 font-semibold text-ink/80">
+                <span>Labor: {formatNaira(b.quote.laborAmount)}</span>
+                <span>Materials: {formatNaira(b.quote.materialsAmount)}</span>
+              </div>
+            )}
+            {b.quote.notes && <p className="mt-1.5 text-ink/75">{b.quote.notes}</p>}
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-teal-dark">
+              <ShieldCheck size={13} aria-hidden="true" />
+              MVP payment: Pay the artisan directly after you confirm the job is completed.
+            </p>
+          </div>
+        )}
+
+        {/* Verifiable Estate Gate-Pass Card */}
+        {b.estateGateCode && ["ARTISAN_ON_THE_WAY", "IN_PROGRESS"].includes(b.status) && (
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border-2 border-teal bg-teal-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <KeyRound size={18} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-teal-dark">
+                  Estate Gate-Pass · Verified Arrival PIN
+                </p>
+                <p className="mt-0.5 font-mono text-lg font-extrabold text-navy">
+                  {b.estateGateCode}
+                </p>
+                <p className="text-[11px] text-ink/75">
+                  Share this code with estate security for {name}.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => copyGatePass(b.estateGateCode, name)}
+              className="btn btn-outline !min-h-[36px] !px-3 !py-1.5 text-xs shrink-0"
+            >
+              <Copy size={13} aria-hidden="true" />
+              {copiedCode === b.estateGateCode ? "Copied!" : "Copy for security"}
+            </button>
+          </div>
+        )}
 
         {(canCancel || canApprove || canConfirm || canReview || canReport) && (
           <div className="mt-4 flex flex-wrap gap-2 border-t-2 border-dashed border-navy/10 pt-4">
@@ -441,8 +508,19 @@ export default function CustomerDashboard() {
     return (
       <section className="bg-ivory py-16">
         <div className="container-x">
-          <div className="rounded-2xl border-2 border-danger/30 bg-danger-soft p-6 font-medium text-danger">
-            {error}
+          <div className="flex flex-col gap-4 rounded-2xl border-2 border-danger/30 bg-danger-soft p-6 font-medium text-danger sm:flex-row sm:items-center sm:justify-between">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                refresh().finally(() => setLoading(false));
+              }}
+              className="btn btn-outline !min-h-[40px] !py-2 text-xs"
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              Retry
+            </button>
           </div>
         </div>
       </section>

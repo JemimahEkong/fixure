@@ -1,291 +1,167 @@
 /**
  * Real marketplace API adapter – used when NEXT_PUBLIC_MARKETPLACE_MODE=api
  *
- * This adapter is completely separate from the mock adapter
- * (services/marketplace-mock.js). It uses the project's existing
- * apiClient (which sends cookies and reads NEXT_PUBLIC_API_BASE_URL)
- * to call the Fixure backend.
- *
- * Every function returns a plain POJO – no React, no refs, no
- * framework-specific types. The shapes match the mock adapter so
- * the service layer (`marketplace-service.js`) can swap between them
- * by changing the configuration constant.
- *
- * When the real backend is connected, these will hit:
- *   POST/PATCH /api/bookings, GET /api/bookings/:id, etc.
- * For now they are thin stubs that return empty/structured data
- * so the UI can be built and type-checked without a backend.
+ * Production-strict: ZERO silent mock fallbacks. Every call hits the real
+ * Fixure PostgreSQL backend via apiClient and propagates errors cleanly to
+ * the UI so users see accurate error and retry states.
  */
 
 import { apiClient } from "@/services/api/client";
-import { marketplaceAdapter } from "./marketplace-mock";
+import { API_BASE_URL } from "@/lib/auth/auth-config";
 
-// ---------------------------------------------------------------------------
-// The real adapter delegates to the mock when the API returns a network error
-// or when the backend is not yet deployed. In a full setup the `apiClient`
-// would hit the real endpoints and the mock would only be used in dev / test.
-// ---------------------------------------------------------------------------
-
-/**
- * Get all categories from the API.
- */
 export async function getCategories() {
-  try {
-    const resp = await apiClient.get("/marketplace/categories");
-    return resp.data || [];
-  } catch (err) {
-    // Fall back to mock data so the UI doesn't break during dev
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getCategories();
-  }
+  const resp = await apiClient.get("/marketplace/categories");
+  return resp.data || [];
 }
 
-/**
- * Get all artisans, optionally filtered by category slug.
- */
 export async function getArtisans(filters = {}) {
-  try {
-    const resp = await apiClient.get("/marketplace/artisans", { params: filters });
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getArtisans(filters.categorySlug);
-  }
+  const params =
+    typeof filters === "string"
+      ? { categorySlug: filters }
+      : filters || {};
+  const resp = await apiClient.get("/marketplace/artisans", { params });
+  return resp.data || [];
 }
 
-/**
- * Get a single artisan by ID.
- */
 export async function getArtisan(id) {
-  try {
-    const resp = await apiClient.get(`/marketplace/artisans/${id}`);
-    return resp.data || null;
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getArtisan(id);
-  }
+  const resp = await apiClient.get(`/marketplace/artisans/${id}`);
+  return resp.data || null;
 }
 
-/**
- * Get all customers.
- */
+export async function updateArtisanProfile(id, payload) {
+  const resp = await apiClient.patch(`/marketplace/artisans/${id}`, payload);
+  return resp.data;
+}
+
+export async function uploadVerificationDocument(formData) {
+  const base = String(API_BASE_URL || "/api").replace(/\/+$/, "");
+  const res = await fetch(`${base}/marketplace/artisans/verification`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || payload?.success === false) {
+    throw new Error(payload?.message || "Could not upload verification document.");
+  }
+  return payload.data;
+}
+
+export async function reviewArtisanVerification(artisanId, status, notes = "") {
+  const resp = await apiClient.patch("/marketplace/artisans/verification", {
+    artisanId,
+    status,
+    notes,
+  });
+  return resp.data;
+}
+
 export async function getCustomers() {
-  try {
-    const resp = await apiClient.get("/marketplace/customers");
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getCustomers();
-  }
+  const resp = await apiClient.get("/marketplace/customers");
+  return resp.data || [];
 }
 
-/**
- * Get a customer by ID.
- */
 export async function getCustomer(id) {
-  try {
-    const resp = await apiClient.get(`/marketplace/customers/${id}`);
-    return resp.data || null;
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getCustomer(id);
-  }
+  const customers = await getCustomers();
+  return customers.find((c) => c.id === id) || null;
 }
 
-/**
- * Get all bookings, optionally filtered by status, artisanId, or customerId.
- */
 export async function getBookings(filters = {}) {
-  try {
-    const resp = await apiClient.get("/marketplace/bookings", { params: filters });
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getBookings(filters);
-  }
+  const resp = await apiClient.get("/marketplace/bookings", { params: filters });
+  return resp.data || [];
 }
 
-/**
- * Get a single booking by ID.
- */
 export async function getBooking(id) {
-  try {
-    const resp = await apiClient.get(`/marketplace/bookings/${id}`);
-    return resp.data || null;
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getBooking(id);
-  }
+  const resp = await apiClient.get(`/marketplace/bookings/${id}`);
+  return resp.data || null;
 }
 
-/**
- * Get bookings cancellable by a specific customer.
- */
 export async function getCustomerCancellableBookings(customerId) {
-  try {
-    const resp = await apiClient.get(
-      `/marketplace/bookings/customer/${customerId}/cancellable`
-    );
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getCustomerCancellableBookings(customerId);
-  }
+  const all = await getBookings({ customerId });
+  const cancellable = ["REQUESTED", "ACCEPTED", "QUOTE_SUBMITTED", "AWAITING_CUSTOMER_APPROVAL", "CONFIRMED"];
+  return all.filter((b) => cancellable.includes(b.status));
 }
 
-/**
- * Get bookings that need an artisan quote.
- */
 export async function getArtisanQuoteNeededBookings(artisanId) {
-  try {
-    const resp = await apiClient.get(
-      `/marketplace/bookings/artisan/${artisanId}/quote-needed`
-    );
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getArtisanQuoteNeededBookings(artisanId);
-  }
+  const all = await getBookings({ artisanId });
+  const needed = ["ACCEPTED", "QUOTE_SUBMITTED", "AWAITING_CUSTOMER_APPROVAL"];
+  return all.filter((b) => needed.includes(b.status));
 }
 
-/**
- * Get active bookings (not yet completed or cancelled).
- */
 export async function getActiveBookings() {
-  try {
-    const resp = await apiClient.get("/marketplace/bookings/active");
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getActiveBookings();
-  }
+  const all = await getBookings();
+  const active = ["ACCEPTED", "QUOTE_SUBMITTED", "CONFIRMED", "ARTISAN_ON_THE_WAY", "IN_PROGRESS", "AWAITING_CUSTOMER_CONFIRMATION"];
+  return all.filter((b) => active.includes(b.status));
 }
 
-/**
- * Get pending bookings (requested or awaiting quote approval).
- */
 export async function getPendingBookings() {
-  try {
-    const resp = await apiClient.get("/marketplace/bookings/pending");
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getPendingBookings();
-  }
+  const all = await getBookings();
+  const pending = ["REQUESTED", "QUOTE_SUBMITTED", "AWAITING_CUSTOMER_APPROVAL"];
+  return all.filter((b) => pending.includes(b.status));
 }
 
-/**
- * Get completed bookings.
- */
 export async function getCompletedBookings() {
-  try {
-    const resp = await apiClient.get("/marketplace/bookings/completed");
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getCompletedBookings();
-  }
+  return getBookings({ status: "COMPLETED" });
 }
 
-/**
- * Get disputed bookings.
- */
 export async function getDisputedBookings() {
-  try {
-    const resp = await apiClient.get("/marketplace/bookings/disputed");
-    return resp.data || [];
-  } catch (err) {
-    console.warn("[marketplace-api] fallback to mock:", err.message);
-    return marketplaceAdapter.getDisputedBookings();
-  }
+  return getBookings({ status: "DISPUTED" });
 }
 
-/**
- * Add a new booking (POST /api/bookings).
- * In mock mode this persists to localStorage; in api mode it hits the backend.
- */
 export async function addBooking(booking) {
-  try {
-    const resp = await apiClient.post("/marketplace/bookings", booking);
-    return resp.data;
-  } catch (err) {
-    console.warn("[marketplace-api] addBooking fallback to mock:", err.message);
-    return marketplaceAdapter.addBooking(booking);
-  }
+  const resp = await apiClient.post("/marketplace/bookings", booking);
+  return resp.data;
 }
 
-/**
- * Update a booking status (PATCH /api/bookings/:id).
- */
-export async function updateBookingStatus(bookingId, newStatus) {
-  try {
-    const resp = await apiClient.patch(
-      `/marketplace/bookings/${bookingId}`,
-      { status: newStatus }
-    );
-    return resp.data;
-  } catch (err) {
-    console.warn("[marketplace-api] updateBookingStatus fallback to mock:", err.message);
-    return marketplaceAdapter.updateBookingStatus(bookingId, newStatus);
-  }
+export async function updateBookingStatus(bookingId, newStatus, extra = {}) {
+  const resp = await apiClient.patch(`/marketplace/bookings/${bookingId}`, {
+    status: newStatus,
+    ...extra,
+  });
+  return resp.data;
 }
 
-/**
- * Attach a review to a completed booking (POST /api/bookings/:id/reviews).
- */
+export async function submitQuote(bookingId, quote) {
+  const resp = await apiClient.post(`/marketplace/bookings/${bookingId}/quote`, quote);
+  return resp.data;
+}
+
 export async function addReview(review) {
-  try {
-    const resp = await apiClient.post(
-      `/marketplace/bookings/${review.bookingId}/reviews`,
-      { rating: review.rating, comment: review.comment }
-    );
-    return resp.data;
-  } catch (err) {
-    console.warn("[marketplace-api] addReview fallback to mock:", err.message);
-    return marketplaceAdapter.addReview(review);
-  }
+  const resp = await apiClient.post(
+    `/marketplace/bookings/${review.bookingId}/reviews`,
+    { rating: review.rating, comment: review.comment }
+  );
+  return resp.data;
 }
 
-/**
- * Open a dispute on a booking (POST /api/bookings/:id/disputes).
- */
 export async function openDispute(dispute) {
-  try {
-    const resp = await apiClient.post(
-      `/marketplace/bookings/${dispute.bookingId}/disputes`,
-      { reason: dispute.reason }
-    );
-    return resp.data;
-  } catch (err) {
-    console.warn("[marketplace-api] openDispute fallback to mock:", err.message);
-    return marketplaceAdapter.openDispute(dispute);
-  }
+  const resp = await apiClient.post(
+    `/marketplace/bookings/${dispute.bookingId}/disputes`,
+    { reason: dispute.reason, details: dispute.details || "" }
+  );
+  return resp.data;
 }
 
-/**
- * Resolve a dispute (PATCH /api/disputes/:id).
- */
 export async function resolveDispute(disputeId, resolution) {
-  try {
-    const resp = await apiClient.patch(
-      `/marketplace/disputes/${disputeId}`,
-      { status: resolution.status, resolvedAt: new Date().toISOString() }
-    );
-    return resp.data;
-  } catch (err) {
-    console.warn("[marketplace-api] resolveDispute fallback to mock:", err.message);
-    return marketplaceAdapter.resolveDispute(disputeId, resolution);
-  }
+  const resp = await apiClient.patch(`/marketplace/disputes/${disputeId}`, {
+    status: resolution.status,
+    resolutionNote: resolution.resolutionNote || "",
+  });
+  return resp.data;
 }
 
-/** -------------------------------------------------------------------------
- * Export a ready-to-use object for the service layer
- * ------------------------------------------------------------------------- */
+export async function askTelesales(payload) {
+  const resp = await apiClient.post("/telesales", payload);
+  return resp.data;
+}
 
 export const marketplaceApiAdapter = {
   getCategories,
   getArtisans,
   getArtisan,
+  updateArtisanProfile,
+  uploadVerificationDocument,
+  reviewArtisanVerification,
   getCustomers,
   getCustomer,
   getBookings,
@@ -298,7 +174,9 @@ export const marketplaceApiAdapter = {
   getDisputedBookings,
   addBooking,
   updateBookingStatus,
+  submitQuote,
   addReview,
   openDispute,
   resolveDispute,
+  askTelesales,
 };

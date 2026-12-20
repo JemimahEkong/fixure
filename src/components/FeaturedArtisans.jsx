@@ -1,13 +1,37 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { SAMPLE_ARTISANS } from "@/data/artisans";
+import { marketplace, getMode } from "@/features/marketplace/marketplace-service";
 import ArtisanCard from "./ArtisanCard";
 
 export default function FeaturedArtisans() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
+  const isApiMode = getMode() === "api";
+  const [artisans, setArtisans] = useState(isApiMode ? [] : SAMPLE_ARTISANS);
+  const [loading, setLoading] = useState(isApiMode);
+
+  useEffect(() => {
+    if (!isApiMode) return;
+    let active = true;
+    marketplace
+      .getArtisans()
+      .then((list) => {
+        if (active) setArtisans(list.slice(0, 7));
+      })
+      .catch(() => {
+        if (active) setArtisans([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isApiMode]);
 
   return (
     <section id="artisans" className="section-pad bg-[#F1EFE6]">
@@ -47,26 +71,38 @@ export default function FeaturedArtisans() {
           </div>
         </div>
 
-        <div className="overflow-hidden" ref={emblaRef}>
-          <div className="-ml-4 flex touch-pan-y">
-            {SAMPLE_ARTISANS.map((artisan) => (
+        {loading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
               <div
-                key={artisan.id}
-                className="min-w-0 shrink-0 grow-0 basis-[86%] pl-4 sm:basis-[48%] lg:basis-[31.5%]"
-              >
-                <div className="h-full pb-3">
-                  <ArtisanCard artisan={artisan} />
-                </div>
-              </div>
+                key={i}
+                className="h-64 animate-pulse rounded-[28px] border-2 border-navy/10 bg-white"
+              />
             ))}
           </div>
-        </div>
+        ) : (
+          <div className="overflow-hidden" ref={emblaRef}>
+            <div className="-ml-4 flex touch-pan-y">
+              {artisans.map((artisan) => (
+                <div
+                  key={artisan.id}
+                  className="min-w-0 shrink-0 grow-0 basis-[86%] pl-4 sm:basis-[48%] lg:basis-[31.5%]"
+                >
+                  <div className="h-full pb-3">
+                    <ArtisanCard artisan={artisan} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
-          <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <ShieldCheck size={14} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
           <span>
-            Sample profiles — these artisans are illustrative examples and do
-            not represent real registered Fixure professionals.
+            {isApiMode
+              ? "Every artisan listed here has been verified by the Fixure team before becoming eligible for bookings."
+              : "Sample profiles — switch to API mode to browse live verified Fixure professionals."}
           </span>
         </p>
       </div>

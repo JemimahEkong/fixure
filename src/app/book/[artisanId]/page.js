@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  Camera,
   Check,
   CheckCircle2,
   Clock,
@@ -41,6 +42,7 @@ const TIMELINE = [
 
 export default function ArtisanBookingPage() {
   const { artisanId } = useParams();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [artisan, setArtisan] = useState(null);
@@ -49,9 +51,10 @@ export default function ArtisanBookingPage() {
 
   const [step, setStep] = useState(0);
   const [service, setService] = useState("");
-  const [description, setDescription] = useState("");
-  const [location, setLocation] = useState("");
+  const [description, setDescription] = useState(searchParams.get("desc") || "");
+  const [location, setLocation] = useState(searchParams.get("location") || "");
   const [preferredDate, setPreferredDate] = useState("");
+  const [diagnosisPhotoUrl, setDiagnosisPhotoUrl] = useState(null);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -64,7 +67,9 @@ export default function ArtisanBookingPage() {
         const a = await marketplace.getArtisan(artisanId);
         if (!active) return;
         setArtisan(a);
-        if (a?.serviceLocation) setLocation(a.serviceLocation);
+        if (a?.serviceLocation && !searchParams.get("location")) {
+          setLocation(a.serviceLocation);
+        }
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : "Failed to load artisan");
       } finally {
@@ -75,7 +80,26 @@ export default function ArtisanBookingPage() {
     return () => {
       active = false;
     };
-  }, [artisanId]);
+  }, [artisanId, searchParams]);
+
+  function handlePhotoSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setDiagnosisPhotoUrl(null);
+      return;
+    }
+    if (!file.type.startsWith("image/") || file.size > 1_200_000) {
+      setErrors((prev) => ({
+        ...prev,
+        photo: "Please choose an image under 1.2 MB.",
+      }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, photo: undefined }));
+    const reader = new FileReader();
+    reader.onload = () => setDiagnosisPhotoUrl(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+  }
 
   const serviceOptions = useMemo(() => {
     if (!artisan) return [];
@@ -147,6 +171,7 @@ export default function ArtisanBookingPage() {
         jobDescription: description.trim(),
         serviceType: service,
         preferredDate: preferredDate || null,
+        diagnosisPhotoUrl: diagnosisPhotoUrl || null,
       };
       const result = await marketplace.addBooking(payload);
       if (!result || !result.id) {
@@ -448,6 +473,33 @@ export default function ArtisanBookingPage() {
                       Scheduling is confirmed between you and the artisan. This
                       date is a preference, not a guarantee.
                     </p>
+
+                    <div className="mt-5 rounded-2xl border-2 border-dashed border-navy/20 bg-ivory/60 p-4">
+                      <label htmlFor="diagnosis-photo" className="flex items-center gap-2 text-sm font-bold text-navy">
+                        <Camera size={16} className="text-teal-dark" aria-hidden="true" />
+                        Snap-to-Diagnose photo <span className="font-medium text-muted">(optional)</span>
+                      </label>
+                      <p className="mt-1 text-xs text-muted">
+                        Attach a quick photo of the fault so {name.split(" ")[0]} brings the right parts on the first visit.
+                      </p>
+                      <input
+                        id="diagnosis-photo"
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoSelect}
+                        className="mt-2.5 block w-full text-xs text-navy"
+                      />
+                      {errors.photo && (
+                        <p className="mt-1 text-xs font-semibold text-danger">{errors.photo}</p>
+                      )}
+                      {diagnosisPhotoUrl && (
+                        <img
+                          src={diagnosisPhotoUrl}
+                          alt="Fault preview"
+                          className="mt-3 max-h-40 rounded-xl border-2 border-navy/15 object-cover"
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -648,7 +700,7 @@ export default function ArtisanBookingPage() {
                 </li>
                 <li className="flex gap-2">
                   <ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
-                  No payment is taken when you send a request
+                  MVP payment: Pay the artisan directly after you confirm the job is completed (online escrow coming next)
                 </li>
               </ul>
             </div>

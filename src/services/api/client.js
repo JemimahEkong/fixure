@@ -15,11 +15,28 @@ export function setUnauthorizedHandler(handler) {
   };
 }
 
-function buildUrl(baseUrl, path) {
-  if (/^https?:\/\//i.test(path)) return path;
-  const normalizedBase = String(baseUrl || "").replace(/\/+$/, "");
-  const normalizedPath = String(path || "").startsWith("/") ? path : `/${path}`;
-  return `${normalizedBase}${normalizedPath}`;
+function buildUrl(baseUrl, path, params) {
+  let url;
+  if (/^https?:\/\//i.test(path)) {
+    url = path;
+  } else {
+    const normalizedBase = String(baseUrl || "").replace(/\/+$/, "");
+    const normalizedPath = String(path || "").startsWith("/") ? path : `/${path}`;
+    url = `${normalizedBase}${normalizedPath}`;
+  }
+  if (params && typeof params === "object") {
+    const search = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null && v !== "") {
+        search.set(k, String(v));
+      }
+    }
+    const qs = search.toString();
+    if (qs) {
+      url += (url.includes("?") ? "&" : "?") + qs;
+    }
+  }
+  return url;
 }
 
 /**
@@ -43,6 +60,7 @@ export function createApiClient({
     const {
       method = "GET",
       body,
+      params,
       headers = {},
       signal,
       skipUnauthorizedHandler = false,
@@ -72,7 +90,7 @@ export function createApiClient({
 
     let response;
     try {
-      response = await doFetch(buildUrl(baseUrl, path), {
+      response = await doFetch(buildUrl(baseUrl, path, params), {
         method,
         credentials: "include",
         mode: "cors",
