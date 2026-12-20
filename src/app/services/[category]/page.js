@@ -229,13 +229,6 @@ export default function ServiceCategoryPage() {
             </div>
           )}
         </div>
-
-        <p className="mode-pill mt-8">
-          Mode: {getMode()} —{" "}
-          {getMode() === "mock"
-            ? "Sample data only; no real bookings, emails or payments."
-            : "Connected to backend."}
-        </p>
       </div>
     </section>
   );

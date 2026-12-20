@@ -88,13 +88,15 @@ async function runMigrations() {
 }
 
 async function seedBaselineAccounts() {
-  const adminEmail = process.env.FIXURE_ADMIN_EMAIL?.trim().toLowerCase();
-  const adminPassword = process.env.FIXURE_ADMIN_PASSWORD;
-  if (!adminEmail?.includes("@") || !adminPassword || adminPassword.length < 16) {
-    throw new Error("Set FIXURE_ADMIN_EMAIL and a unique FIXURE_ADMIN_PASSWORD of at least 16 characters.");
+  // Require explicit credentials via env vars — never hardcode default admin passwords in source.
+  const adminEmail = (process.env.FIXURE_ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminPassword = (process.env.FIXURE_ADMIN_PASSWORD || "").trim();
+
+  if (!adminEmail || !adminPassword) {
+    console.log("[seed] Skipping admin bootstrap (FIXURE_ADMIN_EMAIL / FIXURE_ADMIN_PASSWORD not set).");
+    return;
   }
 
-  // Zero fake/demo artisans: only real registered & admin-verified artisans appear in production.
   const existingAdmin = await sql`SELECT id FROM users WHERE LOWER(email) = ${adminEmail}`;
   if (existingAdmin.length === 0) {
     await sql`

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail, MapPin } from "lucide-react";
 import FixureLogo from "./Logo";
 
 const EXPLORE_LINKS = [
@@ -22,31 +22,10 @@ const SERVICE_LINKS = [
   { label: "Mechanics", href: "/services/mechanics" },
 ];
 
-const SOCIALS = ["Instagram", "Facebook", "LinkedIn"];
-
-function SocialGlyph({ name }) {
-  if (name === "Instagram") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (name === "Facebook") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.5-1.5h1.5V5.1C16.2 5.1 15.2 5 14.1 5c-2.3 0-3.8 1.4-3.8 3.9V11H8v3h2.3v7h3.2z" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.76-2.05C20.2 8.65 22 10.6 22 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3-2 0-2.3 1.57-2.3 3.2V21H9z" />
-    </svg>
-  );
-}
+const LEGAL_LINKS = [
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
 
 export default function Footer() {
   return (
@@ -59,8 +38,8 @@ export default function Footer() {
               Got a job that needs doing?
             </h2>
             <p className="mt-3 max-w-lg text-[15px] leading-7 text-ivory/65">
-              Find a verified artisan in minutes — browse free, then request a
-              quote when you&apos;re ready.
+              Find a verified artisan in minutes — browse free, then request an
+              itemized quote when you&apos;re ready.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -81,24 +60,9 @@ export default function Footer() {
           <div>
             <FixureLogo variant="light" />
             <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/65">
-              Skilled hands, verified before they arrive. Fixure connects you
-              with accountable artisans for the jobs your home needs doing.
+              Good work. Right hands. Fixure connects homeowners with
+              admin-verified, accountable artisans across Nigeria.
             </p>
-
-            <div className="mt-6 flex items-center gap-2">
-              {SOCIALS.map((label) => (
-                <a
-                  key={label}
-                  href="#"
-                  onClick={(event) => event.preventDefault()}
-                  aria-label={`Fixure on ${label} (placeholder)`}
-                  title={`${label} — placeholder`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-ivory/70 transition-colors hover:border-teal hover:text-white"
-                >
-                  <SocialGlyph name={label} />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Explore */}
@@ -135,16 +99,33 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact placeholder */}
+          {/* Contact & Legal */}
           <div>
-            <h3 className="text-[13px] font-extrabold text-teal-soft">Contact</h3>
+            <h3 className="text-[13px] font-extrabold text-teal-soft">Support &amp; Legal</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory/75">
-              <li>Support details coming soon</li>
               <li>
-                hello@fixure.example{" "}
-                <span className="text-ivory/40">(placeholder)</span>
+                <a
+                  href="mailto:mynavioadmin@gmail.com"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-white"
+                >
+                  <Mail size={14} aria-hidden="true" />
+                  mynavioadmin@gmail.com
+                </a>
               </li>
-              <li className="text-ivory/50">Lagos, Nigeria</li>
+              <li className="inline-flex items-center gap-2 text-ivory/60">
+                <MapPin size={14} aria-hidden="true" />
+                Lagos, Nigeria
+              </li>
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-ivory/75 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -152,8 +133,8 @@ export default function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-ivory/50 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Fixure. All rights reserved.</p>
           <p>
-            Preview milestone — sample data and mock authentication; no real
-            payments are taken.
+            MVP direct settlement: customers pay artisans directly upon
+            confirmed job completion.
           </p>
         </div>
       </div>

@@ -104,12 +104,6 @@ export default function BookPage() {
           Only verified artisans appear here. Unverified profiles cannot receive
           bookings on Fixure.
         </p>
-        <p className="mode-pill mt-3">
-          Mode: {getMode()} —{" "}
-          {getMode() === "mock"
-            ? "Sample data only; no real bookings, emails or payments."
-            : "Connected to backend."}
-        </p>
       </div>
     </section>
   );

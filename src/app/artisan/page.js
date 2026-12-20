@@ -82,6 +82,55 @@ export default function ArtisanDashboard() {
   const [docFile, setDocFile] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
 
+  // Public Profile Editor state
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileBusiness, setProfileBusiness] = useState("");
+  const [profileLocation, setProfileLocation] = useState("");
+  const [profileRate, setProfileRate] = useState("");
+  const [profileBio, setProfileBio] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    marketplace
+      .getArtisan(user.id)
+      .then((art) => {
+        if (!active) return;
+        setProfileBusiness(art?.businessName || user.businessName || "");
+        setProfileLocation(art?.serviceLocation || user.serviceLocation || "");
+        setProfileRate(art?.startingPrice || "");
+        setProfileBio(art?.bio || "");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  async function handleSaveProfile(event) {
+    event.preventDefault();
+    if (!user || savingProfile) return;
+    setSavingProfile(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await marketplace.updateArtisanProfile(user.id, {
+        businessName: profileBusiness.trim() || null,
+        serviceLocation: profileLocation.trim() || undefined,
+        startingPrice: profileRate.trim() || undefined,
+        bio: profileBio.trim(),
+      });
+      setEditingProfile(false);
+      setActionSuccess("Public artisan profile updated.");
+      if (typeof refreshSession === "function") await refreshSession();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Could not update profile.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   const refresh = useCallback(async () => {
     if (!user) return;
     setError(null);
@@ -496,11 +545,88 @@ export default function ArtisanDashboard() {
                 Manage incoming requests, submit itemized quotes, and track every job from arrival to completion.
               </p>
             </div>
-            <Link href="/artisans" className="btn btn-outline shrink-0">
-              View marketplace
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditingProfile((v) => !v)}
+                className="btn btn-primary"
+              >
+                {editingProfile ? "Close profile editor" : "Edit public profile"}
+              </button>
+              <Link href="/artisans" className="btn btn-outline">
+                View marketplace
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+
+          {editingProfile && (
+            <form
+              onSubmit={handleSaveProfile}
+              className="mt-5 rounded-2xl border-2 border-navy/15 bg-ivory/70 p-4 sm:p-5"
+            >
+              <p className="text-sm font-bold text-navy">Edit your public artisan profile</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-bold text-navy">Business name</label>
+                  <input
+                    type="text"
+                    value={profileBusiness}
+                    onChange={(e) => setProfileBusiness(e.target.value)}
+                    placeholder="e.g. Okafor Electrical"
+                    className="field mt-1 !min-h-[42px] !py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-navy">Service area</label>
+                  <input
+                    type="text"
+                    required
+                    value={profileLocation}
+                    onChange={(e) => setProfileLocation(e.target.value)}
+                    placeholder="e.g. Lekki Phase 1, Lagos"
+                    className="field mt-1 !min-h-[42px] !py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-navy">Starting rate</label>
+                  <input
+                    type="text"
+                    value={profileRate}
+                    onChange={(e) => setProfileRate(e.target.value)}
+                    placeholder="e.g. ₦12,000/hr"
+                    className="field mt-1 !min-h-[42px] !py-2 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="block text-xs font-bold text-navy">Short bio &amp; experience</label>
+                <textarea
+                  rows={3}
+                  value={profileBio}
+                  onChange={(e) => setProfileBio(e.target.value)}
+                  placeholder="Tell customers about your trade experience, tools, and specialties…"
+                  className="field mt-1 resize-y text-sm"
+                />
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="btn btn-primary !min-h-[40px] !py-2 text-xs"
+                >
+                  {savingProfile ? "Saving…" : "Save profile"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingProfile(false)}
+                  className="btn btn-outline !min-h-[40px] !py-2 text-xs"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
 
           {!user?.artisanVerified && (
             <div className="mt-5 rounded-2xl border-2 border-orange/40 bg-orange/10 p-4 sm:p-5">

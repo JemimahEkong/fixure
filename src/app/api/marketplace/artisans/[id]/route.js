@@ -74,7 +74,11 @@ export async function GET(req, { params }) {
       }));
     }
 
-    return ok(formatArtisanRow(row, reviews, docs, canViewDocs), "", 200);
+    return ok(
+      formatArtisanRow(row, reviews, docs, { includePrivateContact: canViewDocs }),
+      "",
+      200
+    );
   } catch (err) {
     console.error("[marketplace/artisans/[id]] GET error:", err);
     return fail("SERVER_ERROR", "Could not load artisan profile.", 500);

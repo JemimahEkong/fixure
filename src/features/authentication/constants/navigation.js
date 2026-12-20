@@ -37,10 +37,10 @@ const ARTISAN_NAVIGATION = Object.freeze([
 
 const ADMIN_NAVIGATION = Object.freeze([
   { label: "Home", href: "/#top" },
-  { label: "How Fixure Works", href: "/#how-it-works" },
-  { label: "Manage Artisans", href: "/admin/artisans" },
-  { label: "Manage Bookings", href: "/admin/bookings" },
-  { label: "Manage Users", href: "/admin/users" },
+  { label: "Admin Console", href: "/admin" },
+  { label: "Artisans", href: "/admin#artisans" },
+  { label: "Customers", href: "/admin#customers" },
+  { label: "Bookings", href: "/admin#bookings" },
 ]);
 
 export function getPrimaryNavigation(user) {

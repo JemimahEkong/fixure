@@ -8,13 +8,17 @@
  * browser bundle.
  */
 const configuredMode = process.env.NEXT_PUBLIC_AUTH_MODE;
+const isProd = process.env.NODE_ENV === "production";
 
-export const AUTH_MODE = configuredMode === "api" ? "api" : "mock";
+export const AUTH_MODE =
+  configuredMode === "api" || (isProd && configuredMode !== "mock")
+    ? "api"
+    : "mock";
 
 export const IS_MOCK_AUTH = AUTH_MODE === "mock";
 
 export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api"
+  process.env.NEXT_PUBLIC_API_BASE_URL || (isProd ? "/api" : "http://localhost:4000/api")
 ).replace(/\/+$/, "");
 
 export const API_TIMEOUT_MS = 15000;
