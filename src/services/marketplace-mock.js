@@ -20,7 +20,7 @@ let marketplace = null;
 
 /** Bootstrap the in-memory marketplace from seed, persisting across reloads. */
 function bootstrap() {
-  if (marketplace) return marketplace;
+  if (marketplace && typeof window === "undefined") return marketplace;
 
   const stored = typeof window !== "undefined"
     ? localStorage.getItem("fixure.mock.marketplace.v2")
@@ -147,7 +147,9 @@ export function getBookings(filters = {}) {
   if (filters.artisanId) {
     bookings = bookings.filter(b => b.artisanId === filters.artisanId);
   }
-  if (filters.customerId) {
+  if (filters.customerId === "mock-customer-1") {
+    bookings = bookings.filter(b => ["customer-1", filters.customerId].includes(b.customerId));
+  } else if (filters.customerId) {
     bookings = bookings.filter(b => b.customerId === filters.customerId);
   }
 
@@ -327,7 +329,32 @@ export function resolveDispute(disputeId, resolution = {}) {
 /* Export a ready-to-use object for the service layer                 */
 /* ------------------------------------------------------------------ */
 
+export function submitQuote(id, quote) {
+  const m = ensureMarketplace();
+  const booking = m.bookings.find(b => b.id === id);
+  if (!booking) throw new Error("Booking not found.");
+  booking.quote = { ...quote, currency: "NGN", status: "SUBMITTED",
+    validUntil: new Date(Date.now() + quote.validityDays * 86400000).toISOString() };
+  booking.status = "QUOTE_SUBMITTED";
+  localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
+  return booking.quote;
+}
+
+export function linkWallet(id, { role, address }) {
+  const m = ensureMarketplace();
+  const b = m.bookings.find(row => row.id === id);
+  if (b?.status !== "CONFIRMED" || !["artisan", "customer"].includes(role))
+    throw new Error("Refresh your bookings before linking.");
+  b.escrow ??= { ref: crypto.randomUUID() };
+  if (b.escrow[role] || [b.escrow.customer, b.escrow.artisan].includes(address))
+    throw new Error("Wallet already linked. Refresh and check both accounts.");
+  b.escrow[role] = address;
+  localStorage.setItem("fixure.mock.marketplace.v2", JSON.stringify(m));
+}
+
 export const marketplaceAdapter = {
+  linkWallet,
+  submitQuote,
   getCategories,
   getArtisans,
   getArtisan,

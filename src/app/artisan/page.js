@@ -1,5 +1,7 @@
 "use client";
 
+import EscrowPanel from "@/features/escrow/EscrowPanel";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {

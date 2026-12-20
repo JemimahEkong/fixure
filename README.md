@@ -1,8 +1,18 @@
 # Fixure
 
-Fixure is a Next.js artisan marketplace with PostgreSQL route handlers and
-optional browser demos. See the [current API and deployment guide](docs/BACKEND_HANDOFF.md)
-before enabling real accounts. The frontend walkthrough below describes the original demo.
+Fixure connects customers with artisans for service requests, quotes and bookings.
+
+## Base Sepolia deployment
+
+**FixureEscrow** · Base Sepolia testnet · Chain ID `84532`
+
+Contract address [`0xA52b7dB82b9d8105B6E80E9f54db18C454d12782`](https://sepolia.basescan.org/address/0xA52b7dB82b9d8105B6E80E9f54db18C454d12782)
+
+[Deployment transaction](https://sepolia.basescan.org/tx/0xe4349a1ed72daa2a10d4f44cc99c3aa1d38baba6612c6a35de79d33500f6ff7f) · [Contract ABI](contracts/FixureEscrow.abi.json) · [Deployment metadata](contracts/base-sepolia.json)
+
+The optional escrow demo uses 0.0001 test ETH per booking. It does not settle
+naira invoices. The [escrow walkthrough](docs/ESCROW.md) covers wallet setup,
+deposits, withdrawals, refunds and arbitration.
 
 ## Stack
 
@@ -17,7 +27,7 @@ before enabling real accounts. The frontend walkthrough below describes the orig
 ## Getting started
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local   # optional; mock auth is the default
 npm run dev                  # start the development server
 npm run build                # production build

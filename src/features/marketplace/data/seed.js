@@ -354,7 +354,7 @@ export function buildSeedData({ now } = { now: new Date() }) {
       buildBooking("bk-7", "art-6", "customer-1", "AWAITING_CUSTOMER_APPROVAL", fakeDate(0)),
       buildBooking("bk-8", "art-7", "customer-2", "AWAITING_CUSTOMER_APPROVAL", fakeDate(0)),
       // CONFIRMED
-      buildBooking("bk-9", "art-8", "customer-1", "CONFIRMED", fakeDate(1)),
+      buildBooking("bk-9", "art-1", "customer-1", "CONFIRMED", fakeDate(1)),
       buildBooking("bk-10", "art-9", "customer-2", "CONFIRMED", fakeDate(1)),
       // ARTISAN_ON_THE_WAY
       buildBooking("bk-11", "art-10", "customer-1", "ARTISAN_ON_THE_WAY", fakeDate(2)),

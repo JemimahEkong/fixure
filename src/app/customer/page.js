@@ -1,5 +1,7 @@
 "use client";
 
+import EscrowPanel from "@/features/escrow/EscrowPanel";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -297,7 +299,7 @@ export default function CustomerDashboard() {
             {b.quote.notes && <p className="mt-1.5 text-ink/75">{b.quote.notes}</p>}
             <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-teal-dark">
               <ShieldCheck size={13} aria-hidden="true" />
-              MVP payment: Pay the artisan directly after you confirm the job is completed.
+              Pay the artisan directly after completion. Test ETH has no cash value.
             </p>
           </div>
         )}
@@ -557,6 +559,8 @@ export default function CustomerDashboard() {
             Find a service
           </Link>
         </div>
+
+        <EscrowPanel bookings={bookings} role="customer" refresh={refresh} />
 
         {/* Summary strip */}
         <div className="mt-6 grid gap-4 sm:grid-cols-3">

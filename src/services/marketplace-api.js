@@ -155,7 +155,12 @@ export async function askTelesales(payload) {
   return resp.data;
 }
 
+export async function linkWallet(id, proof) {
+  return (await apiClient.post(`/marketplace/bookings/${id}/escrow`, proof)).data;
+}
+
 export const marketplaceApiAdapter = {
+  linkWallet,
   getCategories,
   getArtisans,
   getArtisan,

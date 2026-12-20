@@ -123,7 +123,7 @@ export async function PATCH(req, { params }) {
       WHERE u.id = ${id}
       LIMIT 1
     `;
-    return ok(formatArtisanRow(updated[0], [], [], true), "Profile updated.", 200);
+    return ok(formatArtisanRow(updated[0], [], [], { includePrivateContact: true }), "Profile updated.", 200);
   } catch (err) {
     console.error("[marketplace/artisans/[id]] PATCH error:", err);
     return fail("SERVER_ERROR", "Could not update artisan profile.", 500);

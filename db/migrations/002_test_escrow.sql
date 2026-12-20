@@ -1,0 +1,2 @@
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS escrow_customer TEXT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS escrow_artisan TEXT;
