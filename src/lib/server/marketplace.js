@@ -88,17 +88,20 @@ export function validateBookingTransition(fromStatus, toStatus, role) {
   return { ok: true };
 }
 
-export function formatArtisanRow(row, reviews = [], docs = []) {
+export function formatArtisanRow(row, reviews = [], docs = [], privateAccess = false) {
   return {
     id: row.id,
     firstName: row.first_name,
     lastName: row.last_name,
-    email: row.email,
-    phone: row.phone || "",
+    ...(privateAccess && {
+      email: row.email,
+      phone: row.phone || "",
+      verificationNotes: row.verification_notes || null,
+      verificationDocuments: docs,
+    }),
     role: "artisan",
     artisanVerified: Boolean(row.artisan_verified),
     artisanVerification: row.verification_status || (row.artisan_verified ? "VERIFIED" : "PENDING"),
-    verificationNotes: row.verification_notes || null,
     businessName: row.business_name || null,
     primaryServiceCategory: row.primary_service_category || "plumbing",
     serviceLocation: row.service_location || "Lagos",
@@ -110,7 +113,6 @@ export function formatArtisanRow(row, reviews = [], docs = []) {
     tone: row.tone || "teal",
     specialties: Array.isArray(row.specialties) ? row.specialties : [],
     reviews,
-    verificationDocuments: docs,
     availability: {
       nextAvailable: new Date(Date.now() + 86400000).toISOString().split("T")[0],
       timeSlots: ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],

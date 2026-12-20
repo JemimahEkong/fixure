@@ -24,22 +24,36 @@ export async function GET(req) {
     const { searchParams } = new URL(req.url);
     const statusFilter = searchParams.get("status") || "";
 
-    let rows;
-    if (auth.user.role === "admin") {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings ORDER BY created_at DESC`;
-    } else if (auth.user.role === "artisan") {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} ORDER BY created_at DESC`;
-    } else {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} ORDER BY created_at DESC`;
+    const customer = searchParams.get("customerId") || null;
+    const artisan = searchParams.get("artisanId") || null;
+    if ((customer && !isUuid(customer)) || (artisan && !isUuid(artisan))) {
+      return fail("VALIDATION_ERROR", "Invalid booking filter.", 422);
+    }
+    const paging = searchParams.has("page") || searchParams.has("limit");
+    const page = Number(searchParams.get("page") ?? 1);
+    const limit = Number(searchParams.get("limit") ?? 20);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1000000 ||
+        !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return fail("VALIDATION_ERROR", "Invalid page or limit.", 422);
     }
 
+    // Client filters can only narrow the authenticated user's scope.
+    const owner = auth.user.role === "customer" ? auth.user.id : null;
+    const assigned = auth.user.role === "artisan" ? auth.user.id : null;
+    const where = sql`
+      WHERE (${owner}::uuid IS NULL OR customer_id = ${owner})
+        AND (${assigned}::uuid IS NULL OR artisan_id = ${assigned})
+        AND (${customer}::uuid IS NULL OR customer_id = ${customer})
+        AND (${artisan}::uuid IS NULL OR artisan_id = ${artisan})
+        AND (${statusFilter}::text = '' OR status = ${statusFilter})`;
+    const rows = await sql`
+      SELECT * FROM bookings ${where} ORDER BY created_at DESC, id DESC
+      LIMIT ${paging ? limit : null} OFFSET ${(page - 1) * limit}`;
     const hydrated = await hydrateBookings(rows);
+    if (paging) {
+      const [{ total }] = await sql`SELECT COUNT(*)::int AS total FROM bookings ${where}`;
+      return Response.json({ success: true, message: "", data: hydrated, total, page, pages: Math.ceil(total / limit) });
+    }
     return ok(hydrated, "", 200);
   } catch (err) {
     console.error("[marketplace/bookings] GET error:", err);

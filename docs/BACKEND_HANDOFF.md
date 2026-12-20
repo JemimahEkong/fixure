@@ -1,6 +1,57 @@
-# Fixure — Backend Handoff Document
+# Fixure API and deployment
 
-*Generated as part of Milestone 3. This document outlines the frontend–backend contracts, proposed enums, and dependency items for the Fixure marketplace and authentication features. All frontend code is built to work in mock mode without a backend; this doc describes what would need to be implemented on the backend to go live.*
+## Running the backend
+
+1. Install dependencies with `npm ci --legacy-peer-deps`. Copy `.env.example` to
+   `.env.local` and replace placeholders. Use a dedicated Neon PostgreSQL database.
+2. Set `DATABASE_URL`, `APP_URL` (the canonical HTTPS origin in production),
+   and either SMTP credentials or `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL`.
+   Remove unused provider settings. SMTP takes priority. Without a provider users
+   cannot receive verification or reset links.
+3. Run `npm run db:migrate` against the intended database before serving requests.
+   To create an administrator, set private `FIXURE_ADMIN_EMAIL` and
+   `FIXURE_ADMIN_PASSWORD` (16+ characters) and run
+   `npm run db:migrate -- --seed-admin` once. Remove the bootstrap variables.
+   Existing accounts are unchanged. Rotate any administrator password seeded by
+   earlier versions and invalidate old sessions before going live.
+4. Set `NEXT_PUBLIC_AUTH_MODE=api`, `NEXT_PUBLIC_MARKETPLACE_MODE=api` and
+   `NEXT_PUBLIC_API_BASE_URL=/api` before building. Configure the same values
+   and server secrets in Vercel production settings. Rebuild after changing modes.
+   Use separate databases for previews. Never use demo accounts in production.
+5. Run `npm test`, `npm run lint`, `npm run build` and `npm start`. Verify signup,
+   email delivery, login, artisan approval, booking, quote, completion and dispute
+   handling against a test database before switching live traffic.
+
+## Current HTTP contract
+
+Paths below are relative to `/api`. Success returns `{success, message, data}`.
+Failures return `{success:false, code, message, errors?}`. Use the session cookie
+through the existing service adapters. Demo storage is separate and never imported.
+
+- Auth uses GET `/auth/me` and POST under `/auth/` for `register/customer`,
+  `register/artisan`, `login`, `logout`, `refresh`, `forgot-password`,
+  `reset-password`, `verify-email` and `resend-verification`.
+- Marketplace uses GET under `/marketplace/` for `categories`, `artisans`,
+  `artisans/:id`, `customers`, `bookings`, `bookings/:id` and protected
+  `uploads/:id`. Customer lookup uses the role-scoped list. Only admins see all customers.
+- PATCH `artisans/:id` edits a profile. POST and PATCH `artisans/verification`
+  submit documents and record admin decisions respectively.
+- GET `bookings` accepts status, customerId and artisanId within session scope.
+  Supplying page or limit adds total, page and pages to the response. Pages start
+  at 1 and limit defaults to 20 with a maximum of 100. Omitting both returns all
+  matching rows for existing dashboards.
+- POST `bookings` creates a request. PATCH `bookings/:id` changes status.
+  POST to `bookings/:id/quote`, `bookings/:id/reviews` or `bookings/:id/disputes`.
+  Admins PATCH `disputes/:id` under the marketplace prefix.
+
+Payments are direct between customer and artisan. No escrow contract, automatic
+refunds or payment processor is connected.
+
+---
+
+# Historical frontend proposal
+
+The following design predates the implementation. Use the routes above where they differ.
 
 ## 1. Authentication Contract
 
