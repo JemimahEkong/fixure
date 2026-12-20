@@ -1,0 +1,10 @@
+{
+  "chainId": 84532,
+  "network": "Base Sepolia",
+  "address": "0xA52b7dB82b9d8105B6E80E9f54db18C454d12782",
+  "transactionHash": "0xe4349a1ed72daa2a10d4f44cc99c3aa1d38baba6612c6a35de79d33500f6ff7f",
+  "blockNumber": 74325066,
+  "deployer": "0xb99cbf13d64fea55e9f6bfd9a1bb6fde7fcaf96b",
+  "arbitrator": "0x939B9B302E04Fc0774330e1704A782ACbE07c037",
+  "abi": "FixureEscrow.abi.json"
+}
