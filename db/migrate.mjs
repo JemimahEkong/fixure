@@ -108,7 +108,7 @@ async function seedBaselineAccounts() {
 }
 
 runMigrations()
-  .then(() => seedBaselineAccounts())
+  .then(() => process.argv.includes("--seed-admin") ? seedBaselineAccounts() : undefined)
   .then(() => {
     console.log("[migrate] Complete.");
     process.exit(0);

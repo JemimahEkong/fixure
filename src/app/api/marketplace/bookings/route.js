@@ -49,7 +49,23 @@ export async function GET(req) {
         : await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} ORDER BY created_at DESC LIMIT ${limit}`;
     }
 
+    // Client filters can only narrow the authenticated user's scope.
+    const owner = auth.user.role === "customer" ? auth.user.id : null;
+    const assigned = auth.user.role === "artisan" ? auth.user.id : null;
+    const where = sql`
+      WHERE (${owner}::uuid IS NULL OR customer_id = ${owner})
+        AND (${assigned}::uuid IS NULL OR artisan_id = ${assigned})
+        AND (${customer}::uuid IS NULL OR customer_id = ${customer})
+        AND (${artisan}::uuid IS NULL OR artisan_id = ${artisan})
+        AND (${statusFilter}::text = '' OR status = ${statusFilter})`;
+    const rows = await sql`
+      SELECT * FROM bookings ${where} ORDER BY created_at DESC, id DESC
+      LIMIT ${paging ? limit : null} OFFSET ${(page - 1) * limit}`;
     const hydrated = await hydrateBookings(rows);
+    if (paging) {
+      const [{ total }] = await sql`SELECT COUNT(*)::int AS total FROM bookings ${where}`;
+      return Response.json({ success: true, message: "", data: hydrated, total, page, pages: Math.ceil(total / limit) });
+    }
     return ok(hydrated, "", 200);
   } catch (err) {
     console.error("[marketplace/bookings] GET error:", err);

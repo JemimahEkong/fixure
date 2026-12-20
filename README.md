@@ -1,9 +1,8 @@
 # Fixure
 
-Fixure is a trusted artisan-booking marketplace. This repository contains the
-brand foundation, the customer-facing homepage, and a complete,
-backend-ready authentication and registration frontend for customers and
-artisans.
+Fixure is a Next.js artisan marketplace with PostgreSQL route handlers and
+optional browser demos. See the [current API and deployment guide](docs/BACKEND_HANDOFF.md)
+before enabling real accounts. The frontend walkthrough below describes the original demo.
 
 ## Stack
 
