@@ -73,7 +73,9 @@ export async function GET(req) {
       }
     }
 
-    const formatted = rows.map((r) => formatArtisanRow(r, [], docsByArtisan.get(r.id) || []));
+    const formatted = rows.map((r) =>
+      formatArtisanRow(r, [], docsByArtisan.get(r.id) || [], { includePrivateContact: isAdmin })
+    );
     return ok(formatted, "", 200);
   } catch (err) {
     console.error("[marketplace/artisans] error:", err);

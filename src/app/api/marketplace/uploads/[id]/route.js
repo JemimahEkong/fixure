@@ -42,6 +42,8 @@ export async function GET(req, { params }) {
         "Content-Type": doc.mime_type || "application/octet-stream",
         "Content-Disposition": `inline; filename="${doc.file_name.replace(/"/g, "")}"`,
         "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch (err) {

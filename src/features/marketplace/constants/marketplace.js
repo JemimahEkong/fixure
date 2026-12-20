@@ -233,9 +233,9 @@ export const PAYMENT_STATUS_META = Object.freeze({
   NOT_STARTED: { label: "Not started", tone: "muted" },
   PENDING: { label: "Payment pending", tone: "orange" },
   PROCESSING: { label: "Processing", tone: "amber" },
-  SUCCESSFUL: { label: "Successful (sample)", tone: "success" },
+  SUCCESSFUL: { label: "Paid", tone: "success" },
   FAILED: { label: "Failed", tone: "danger" },
-  REFUNDED: { label: "Refunded (sample)", tone: "navy" },
+  REFUNDED: { label: "Refunded", tone: "navy" },
 });
 
 export const IDENTITY_DOCUMENT_TYPES = Object.freeze([

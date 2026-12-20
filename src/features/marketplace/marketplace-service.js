@@ -23,7 +23,8 @@
 import * as mockModule from "@/services/marketplace-mock";
 import * as apiModule from "@/services/marketplace-api";
 
-const MODE = process.env.NEXT_PUBLIC_MARKETPLACE_MODE || "mock";
+const defaultMode = process.env.NODE_ENV === "production" ? "api" : "mock";
+const MODE = process.env.NEXT_PUBLIC_MARKETPLACE_MODE || defaultMode;
 
 // Select the correct adapter based on mode
 const mockAdapter = mockModule.marketplaceAdapter;

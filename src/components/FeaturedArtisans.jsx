@@ -4,18 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
-import { SAMPLE_ARTISANS } from "@/data/artisans";
-import { marketplace, getMode } from "@/features/marketplace/marketplace-service";
+import { marketplace } from "@/features/marketplace/marketplace-service";
 import ArtisanCard from "./ArtisanCard";
 
 export default function FeaturedArtisans() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
-  const isApiMode = getMode() === "api";
-  const [artisans, setArtisans] = useState(isApiMode ? [] : SAMPLE_ARTISANS);
-  const [loading, setLoading] = useState(isApiMode);
+  const [artisans, setArtisans] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isApiMode) return;
     let active = true;
     marketplace
       .getArtisans()
@@ -31,7 +28,7 @@ export default function FeaturedArtisans() {
     return () => {
       active = false;
     };
-  }, [isApiMode]);
+  }, []);
 
   return (
     <section id="artisans" className="section-pad bg-[#F1EFE6]">
@@ -111,9 +108,7 @@ export default function FeaturedArtisans() {
         <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted">
           <ShieldCheck size={14} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
           <span>
-            {isApiMode
-              ? "Every artisan listed here has been verified by the Fixure team before becoming eligible for bookings."
-              : "Sample profiles — switch to API mode to browse live verified Fixure professionals."}
+            Every artisan listed here has been verified by the Fixure team before becoming eligible for bookings.
           </span>
         </p>
       </div>

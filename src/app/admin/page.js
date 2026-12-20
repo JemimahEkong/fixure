@@ -102,6 +102,12 @@ export default function AdminDashboard() {
 
   async function handleVerificationDecision(artisanId, status) {
     if (busyId) return;
+    if (status === "REJECTED" || status === "MORE_INFORMATION_REQUIRED") {
+      const actionLabel = status === "REJECTED" ? "reject" : "revoke verification for";
+      if (typeof window !== "undefined" && !window.confirm(`Are you sure you want to ${actionLabel} this artisan?`)) {
+        return;
+      }
+    }
     setBusyId(artisanId);
     setActionError(null);
     setActionSuccess(null);
@@ -219,7 +225,7 @@ export default function AdminDashboard() {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           {/* Artisan registry & verification actions */}
-          <div className="rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
+          <div id="artisans" className="scroll-mt-24 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="type-h3 text-navy">Artisan verification queue</h2>
               <span className="chip text-xs">{artisans.length}</span>
@@ -396,7 +402,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Registered customers */}
-        <div className="mt-8 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
+        <div id="customers" className="mt-8 scroll-mt-24 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="type-h3 text-navy">Registered customers</h2>
             <span className="chip text-xs">{customers.length}</span>
@@ -436,7 +442,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Booking management */}
-        <div className="mt-8 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
+        <div id="bookings" className="mt-8 scroll-mt-24 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="type-h3 text-navy">Live bookings</h2>
             <span className="chip text-xs">{bookings.length}</span>

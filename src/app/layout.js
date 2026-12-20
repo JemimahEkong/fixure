@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://fixure.example"),
+  metadataBase: new URL(process.env.APP_URL || "https://fixure-app.vercel.app"),
   title: {
     default: "Fixure — Find skilled hands. Get the job done right.",
     template: "%s | Fixure",
