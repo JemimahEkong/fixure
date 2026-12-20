@@ -1,10 +1,5 @@
-import AuthCallbackView from "@/features/authentication/components/AuthCallbackView";
-
-export const metadata = {
-  title: "Authentication callback",
-  description: "Reserved callback route for a future Fixure identity provider integration.",
-};
+import { redirect } from "next/navigation";
 
 export default function AuthCallbackPage() {
-  return <AuthCallbackView />;
+  redirect("/login");
 }

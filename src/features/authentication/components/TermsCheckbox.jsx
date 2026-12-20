@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 
 export default function TermsCheckbox({ id = "termsAccepted", checked, onChange, error, disabled = false }) {
@@ -29,13 +30,23 @@ export default function TermsCheckbox({ id = "termsAccepted", checked, onChange,
         </span>
         <span>
           I agree to Fixure&apos;s{" "}
-          <span className="font-semibold text-navy underline decoration-navy/25 underline-offset-2">
+          <Link
+            href="/terms"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-navy underline decoration-navy/35 underline-offset-2 hover:text-teal-dark"
+          >
             Terms of Service
-          </span>{" "}
+          </Link>{" "}
           and{" "}
-          <span className="font-semibold text-navy underline decoration-navy/25 underline-offset-2">
+          <Link
+            href="/privacy"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-navy underline decoration-navy/35 underline-offset-2 hover:text-teal-dark"
+          >
             Privacy Policy
-          </span>
+          </Link>
           .
         </span>
       </label>

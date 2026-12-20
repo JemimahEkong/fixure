@@ -226,7 +226,30 @@ export async function revokeSessionFromRequest(req) {
   `;
 }
 
+export function verifySameOrigin(req) {
+  const method = (req.method || "GET").toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return true;
+
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // Non-browser / server-to-server requests without Origin header
+
+  try {
+    const reqOrigin = new URL(req.url).origin;
+    if (origin === reqOrigin) return true;
+    const configuredOrigin = process.env.APP_URL ? new URL(process.env.APP_URL).origin : null;
+    if (configuredOrigin && origin === configuredOrigin) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function requireAuth(req, allowedRoles = null) {
+  if (!verifySameOrigin(req)) {
+    return {
+      error: fail("FORBIDDEN", "Cross-origin state-changing requests are not permitted.", 403),
+    };
+  }
   const session = await getSessionFromRequest(req);
   if (!session) {
     return {

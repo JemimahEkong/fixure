@@ -164,6 +164,16 @@ export default function CustomerDashboard() {
 
   async function updateStatus(bookingId, status) {
     if (busyId) return;
+    if (status === "CANCELLED") {
+      if (typeof window !== "undefined" && !window.confirm("Cancel this booking request? This cannot be undone.")) {
+        return;
+      }
+    }
+    if (status === "COMPLETED") {
+      if (typeof window !== "undefined" && !window.confirm("Confirm that this job is fully completed?")) {
+        return;
+      }
+    }
     setBusyId(bookingId);
     setActionError(null);
     try {
@@ -630,13 +640,6 @@ export default function CustomerDashboard() {
             )}
           </div>
         )}
-
-        <p className="mode-pill mt-8">
-          Mode: {getMode()} —{" "}
-          {getMode() === "mock"
-            ? "Sample data only; no real bookings, emails or payments."
-            : "Connected to backend."}
-        </p>
       </div>
     </section>
   );

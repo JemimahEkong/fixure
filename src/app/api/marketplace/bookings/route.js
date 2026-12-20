@@ -23,20 +23,30 @@ export async function GET(req) {
     const sql = getDb();
     const { searchParams } = new URL(req.url);
     const statusFilter = searchParams.get("status") || "";
+    const customerFilter = searchParams.get("customerId") || "";
+    const artisanFilter = searchParams.get("artisanId") || "";
+    const rawLimit = Number(searchParams.get("limit") || 100);
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 200) : 100;
 
     let rows;
     if (auth.user.role === "admin") {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings ORDER BY created_at DESC`;
+      if (isUuid(customerFilter)) {
+        rows = await sql`SELECT * FROM bookings WHERE customer_id = ${customerFilter} ORDER BY created_at DESC LIMIT ${limit}`;
+      } else if (isUuid(artisanFilter)) {
+        rows = await sql`SELECT * FROM bookings WHERE artisan_id = ${artisanFilter} ORDER BY created_at DESC LIMIT ${limit}`;
+      } else if (statusFilter) {
+        rows = await sql`SELECT * FROM bookings WHERE status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`;
+      } else {
+        rows = await sql`SELECT * FROM bookings ORDER BY created_at DESC LIMIT ${limit}`;
+      }
     } else if (auth.user.role === "artisan") {
       rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} ORDER BY created_at DESC`;
+        ? await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`
+        : await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} ORDER BY created_at DESC LIMIT ${limit}`;
     } else {
       rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} ORDER BY created_at DESC`;
+        ? await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`
+        : await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} ORDER BY created_at DESC LIMIT ${limit}`;
     }
 
     const hydrated = await hydrateBookings(rows);

@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { getDb } from "@/lib/server/db";
-import { fail, getSessionFromRequest, ok } from "@/lib/server/auth";
+import {
+  checkRateLimit,
+  fail,
+  getClientIp,
+  getSessionFromRequest,
+  ok,
+  recordRateLimitHit,
+} from "@/lib/server/auth";
 import { formatArtisanRow } from "@/lib/server/marketplace";
 
 const telesalesSchema = z.object({
@@ -166,6 +173,13 @@ function analyzeTelesalesRequest(text) {
 
 export async function POST(req) {
   try {
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit(`telesales:${ip}`, { maxAttempts: 20, windowMs: 15 * 60 * 1000 });
+    if (!rl.allowed) {
+      return fail("RATE_LIMITED", "Too many requests. Please wait a few minutes and try again.", 429);
+    }
+    await recordRateLimitHit(`telesales:${ip}`, { maxAttempts: 20, windowMs: 15 * 60 * 1000 });
+
     const body = await req.json().catch(() => null);
     const parsed = telesalesSchema.safeParse(body);
     if (!parsed.success) {
