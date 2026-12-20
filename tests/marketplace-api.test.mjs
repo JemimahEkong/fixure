@@ -23,7 +23,7 @@ it("omits private profile data unless explicitly authorized", () => {
   for (const key of ["email", "phone", "verificationNotes", "verificationDocuments"]) {
     expect(profile).not.toHaveProperty(key);
   }
-  expect(formatArtisanRow(row, [], docs, true)).toMatchObject({
+  expect(formatArtisanRow(row, [], docs, { includePrivateContact: true })).toMatchObject({
     email: row.email, phone: row.phone, verificationNotes: "internal", verificationDocuments: docs,
   });
 });

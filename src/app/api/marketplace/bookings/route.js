@@ -23,30 +23,17 @@ export async function GET(req) {
     const sql = getDb();
     const { searchParams } = new URL(req.url);
     const statusFilter = searchParams.get("status") || "";
-    const customerFilter = searchParams.get("customerId") || "";
-    const artisanFilter = searchParams.get("artisanId") || "";
-    const rawLimit = Number(searchParams.get("limit") || 100);
-    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 200) : 100;
-
-    let rows;
-    if (auth.user.role === "admin") {
-      if (isUuid(customerFilter)) {
-        rows = await sql`SELECT * FROM bookings WHERE customer_id = ${customerFilter} ORDER BY created_at DESC LIMIT ${limit}`;
-      } else if (isUuid(artisanFilter)) {
-        rows = await sql`SELECT * FROM bookings WHERE artisan_id = ${artisanFilter} ORDER BY created_at DESC LIMIT ${limit}`;
-      } else if (statusFilter) {
-        rows = await sql`SELECT * FROM bookings WHERE status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`;
-      } else {
-        rows = await sql`SELECT * FROM bookings ORDER BY created_at DESC LIMIT ${limit}`;
-      }
-    } else if (auth.user.role === "artisan") {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`
-        : await sql`SELECT * FROM bookings WHERE artisan_id = ${auth.user.id} ORDER BY created_at DESC LIMIT ${limit}`;
-    } else {
-      rows = statusFilter
-        ? await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} AND status = ${statusFilter} ORDER BY created_at DESC LIMIT ${limit}`
-        : await sql`SELECT * FROM bookings WHERE customer_id = ${auth.user.id} ORDER BY created_at DESC LIMIT ${limit}`;
+    const customer = searchParams.get("customerId") || null;
+    const artisan = searchParams.get("artisanId") || null;
+    if ((customer && !isUuid(customer)) || (artisan && !isUuid(artisan))) {
+      return fail("VALIDATION_ERROR", "Invalid booking filter.", 422);
+    }
+    const paging = searchParams.has("page") || searchParams.has("limit");
+    const page = Number(searchParams.get("page") ?? 1);
+    const limit = Number(searchParams.get("limit") ?? 20);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1000000 ||
+        !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return fail("VALIDATION_ERROR", "Invalid page or limit.", 422);
     }
 
     // Client filters can only narrow the authenticated user's scope.
