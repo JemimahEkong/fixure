@@ -52,6 +52,45 @@ export default function TelesalesConcierge() {
     }
   }, [messages, open]);
 
+  function stopSpeaking() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  function toggleVoiceReplies() {
+    setVoiceReplies((prev) => {
+      const next = !prev;
+      if (!next) {
+        stopSpeaking();
+      }
+      return next;
+    });
+  }
+
+  function handleClose() {
+    stopSpeaking();
+    if (listening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+    }
+    setOpen(false);
+  }
+
   function speakText(text) {
     if (!voiceReplies || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     try {
@@ -171,16 +210,16 @@ export default function TelesalesConcierge() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setVoiceReplies((v) => !v)}
+                onClick={toggleVoiceReplies}
                 aria-label={voiceReplies ? "Mute spoken replies" : "Enable spoken replies"}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-ivory/80 hover:bg-white/10"
-                title={voiceReplies ? "Spoken replies ON" : "Spoken replies OFF"}
+                title={voiceReplies ? "Spoken replies ON (click to mute & stop)" : "Spoken replies OFF"}
               >
                 {voiceReplies ? <Volume2 size={15} /> : <VolumeX size={15} />}
               </button>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={handleClose}
                 aria-label="Close concierge"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-ivory/80 hover:bg-white/10"
               >

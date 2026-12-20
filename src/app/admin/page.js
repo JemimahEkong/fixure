@@ -395,6 +395,46 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Registered customers */}
+        <div className="mt-8 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="type-h3 text-navy">Registered customers</h2>
+            <span className="chip text-xs">{customers.length}</span>
+          </div>
+          {customers.length === 0 ? (
+            <p className="mt-4 text-sm text-muted">No customers registered yet.</p>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[540px] text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-navy/10 text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
+                    <th className="py-2.5 pr-4">Name</th>
+                    <th className="py-2.5 pr-4">Email</th>
+                    <th className="py-2.5 pr-4">Phone</th>
+                    <th className="py-2.5">Role</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-navy/10">
+                  {customers.map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-3 pr-4 font-bold text-navy">
+                        {`${c.firstName || ""} ${c.lastName || ""}`.trim() || "—"}
+                      </td>
+                      <td className="py-3 pr-4 text-muted">{c.email}</td>
+                      <td className="py-3 pr-4 text-muted">{c.phone || "—"}</td>
+                      <td className="py-3">
+                        <span className="rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-extrabold text-teal-dark">
+                          Customer
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
         {/* Booking management */}
         <div className="mt-8 rounded-[28px] border-2 border-navy bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">

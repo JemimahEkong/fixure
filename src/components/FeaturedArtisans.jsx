@@ -80,6 +80,17 @@ export default function FeaturedArtisans() {
               />
             ))}
           </div>
+        ) : artisans.length === 0 ? (
+          <div className="rounded-[28px] border-2 border-dashed border-navy/25 bg-white/80 p-8 text-center">
+            <p className="type-h3 text-navy">Verified artisans onboarding now</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+              Only real, admin-verified artisans appear on Fixure. Are you a skilled tradesperson? Register and upload your ID to be featured here.
+            </p>
+            <Link href="/register/artisan" className="btn btn-primary mt-5">
+              Register as an artisan
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         ) : (
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="-ml-4 flex touch-pan-y">

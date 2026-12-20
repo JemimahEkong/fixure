@@ -1,6 +1,25 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL || "Fixure <onboarding@resend.dev>";
+
+let cachedTransporter = null;
+
+function getSmtpTransporter() {
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass) return null;
+
+  if (!cachedTransporter) {
+    cachedTransporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: Number(process.env.SMTP_PORT || 465),
+      secure: process.env.SMTP_SECURE !== "false",
+      auth: { user, pass },
+    });
+  }
+  return cachedTransporter;
+}
 
 function getAppOrigin(req) {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, "");
@@ -39,29 +58,50 @@ function wrapHtml(title, bodyHtml) {
 }
 
 export async function sendTransactionalEmail({ to, subject, title, html }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.info(`[fixure-email:dry-run] to=${to} subject="${subject}"`);
-    return { delivered: false, provider: "console" };
+  const renderedHtml = wrapHtml(title, html);
+
+  // 1. Primary: Gmail / custom SMTP (sends to ANY email address with zero custom domain required)
+  const transporter = getSmtpTransporter();
+  if (transporter) {
+    try {
+      const fromHeader = process.env.SMTP_FROM || `Fixure <${process.env.SMTP_USER}>`;
+      const info = await transporter.sendMail({
+        from: fromHeader,
+        to: Array.isArray(to) ? to.join(", ") : to,
+        subject,
+        html: renderedHtml,
+      });
+      return { delivered: true, provider: "smtp", id: info.messageId };
+    } catch (err) {
+      console.error("[fixure-email] SMTP error:", err?.message || err);
+      // Fall through to Resend if configured
+    }
   }
 
-  try {
-    const resend = new Resend(apiKey);
-    const { data, error } = await resend.emails.send({
-      from: FROM_ADDRESS,
-      to: Array.isArray(to) ? to : [to],
-      subject,
-      html: wrapHtml(title, html),
-    });
-    if (error) {
-      console.error("[fixure-email] Resend error:", error.message || error);
-      return { delivered: false, provider: "resend", error: error.message };
+  // 2. Fallback: Resend
+  const apiKey = process.env.RESEND_API_KEY;
+  if (apiKey) {
+    try {
+      const resend = new Resend(apiKey);
+      const { data, error } = await resend.emails.send({
+        from: FROM_ADDRESS,
+        to: Array.isArray(to) ? to : [to],
+        subject,
+        html: renderedHtml,
+      });
+      if (error) {
+        console.error("[fixure-email] Resend error:", error.message || error);
+        return { delivered: false, provider: "resend", error: error.message };
+      }
+      return { delivered: true, provider: "resend", id: data?.id };
+    } catch (err) {
+      console.error("[fixure-email] Unexpected Resend error:", err?.message || err);
+      return { delivered: false, provider: "resend", error: err?.message };
     }
-    return { delivered: true, provider: "resend", id: data?.id };
-  } catch (err) {
-    console.error("[fixure-email] Unexpected dispatch error:", err?.message || err);
-    return { delivered: false, provider: "resend", error: err?.message };
   }
+
+  console.info(`[fixure-email:dry-run] to=${to} subject="${subject}"`);
+  return { delivered: false, provider: "console" };
 }
 
 export async function sendVerificationEmail({ to, firstName, token, req }) {

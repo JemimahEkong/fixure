@@ -203,9 +203,11 @@ export async function POST(req) {
     const matchedArtisans = matchedRows.map((r) => formatArtisanRow(r));
     const topName = matchedArtisans[0]
       ? matchedArtisans[0].businessName || `${matchedArtisans[0].firstName} ${matchedArtisans[0].lastName}`
-      : "a verified Fixure professional";
+      : null;
 
-    const replyText = `I've triaged this as ${analysis.urgency === "urgent" ? "an urgent " : "a "}${analysis.categoryLabel} job in ${analysis.location}. Fair Lagos market benchmark: ₦${analysis.estimatedMinNgn.toLocaleString()} – ₦${analysis.estimatedMaxNgn.toLocaleString()} (you'll get an itemized upfront quote before work begins). ${analysis.diagnosticTip} I matched you with ${matchedArtisans.length} verified ${analysis.categoryLabel.toLowerCase()} pro${matchedArtisans.length === 1 ? "" : "s"}, starting with ${topName}.`;
+    const replyText = topName
+      ? `I've triaged this as ${analysis.urgency === "urgent" ? "an urgent " : "a "}${analysis.categoryLabel} job in ${analysis.location}. Fair Lagos market benchmark: ₦${analysis.estimatedMinNgn.toLocaleString()} – ₦${analysis.estimatedMaxNgn.toLocaleString()} (you'll get an itemized upfront quote before work begins). ${analysis.diagnosticTip} I matched you with ${matchedArtisans.length} verified ${analysis.categoryLabel.toLowerCase()} pro${matchedArtisans.length === 1 ? "" : "s"}, starting with ${topName}.`
+      : `I've triaged this as ${analysis.urgency === "urgent" ? "an urgent " : "a "}${analysis.categoryLabel} job in ${analysis.location}. Fair Lagos market benchmark: ₦${analysis.estimatedMinNgn.toLocaleString()} – ₦${analysis.estimatedMaxNgn.toLocaleString()}. ${analysis.diagnosticTip} No verified ${analysis.categoryLabel.toLowerCase()} artisans are onboarded yet — check back soon or register as an artisan to get verified.`;
 
     const transcript = [
       { role: "user", text: message, at: new Date().toISOString() },
