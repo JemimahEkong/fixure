@@ -700,7 +700,7 @@ export default function ArtisanBookingPage() {
                 </li>
                 <li className="flex gap-2">
                   <ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal-dark" aria-hidden="true" />
-                  MVP payment: Pay the artisan directly after you confirm the job is completed (online escrow coming next)
+                  Pay the artisan directly after completion. You can try Base Sepolia escrow in your dashboard with test ETH.
                 </li>
               </ul>
             </div>

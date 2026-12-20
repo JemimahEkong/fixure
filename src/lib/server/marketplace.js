@@ -165,6 +165,7 @@ export async function hydrateBookings(bookingRows) {
       status: b.status,
       progressSteps,
       estimatedCompletion: b.estimated_completion || null,
+      escrow: { customer: b.escrow_customer, artisan: b.escrow_artisan, ref: b.id },
       paymentMode: b.payment_mode || "DIRECT_ON_COMPLETION",
       paymentStatus: b.payment_status || "NOT_STARTED",
       paymentMeta: {

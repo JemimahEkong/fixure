@@ -1,5 +1,7 @@
 "use client";
 
+import EscrowPanel from "@/features/escrow/EscrowPanel";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BadgeCheck,
@@ -186,6 +188,8 @@ export default function AdminDashboard() {
             Verify artisan identities, monitor live bookings, and resolve customer disputes across the marketplace.
           </p>
         </div>
+
+        <EscrowPanel bookings={bookings} role="admin" refresh={load} />
 
         {/* Overview */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,7 @@
 "use client";
 
+import EscrowPanel from "@/features/escrow/EscrowPanel";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -501,6 +503,8 @@ export default function ArtisanDashboard() {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
+
+        <EscrowPanel bookings={bookings} role="artisan" refresh={refresh} />
 
           {!user?.artisanVerified && (
             <div className="mt-5 rounded-2xl border-2 border-orange/40 bg-orange/10 p-4 sm:p-5">

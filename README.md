@@ -1,5 +1,12 @@
 # Fixure
 
+## Base Sepolia demo
+
+See the [booking escrow walkthrough](docs/ESCROW.md) for test wallets,
+customer deposits, artisan withdrawals, refunds and arbitration.
+The deployed escrow is optional and uses test ETH only.
+
+
 Fixure is a trusted artisan-booking marketplace. This repository contains the
 brand foundation, the customer-facing homepage, and a complete,
 backend-ready authentication and registration frontend for customers and

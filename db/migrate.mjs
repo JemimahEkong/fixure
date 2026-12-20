@@ -88,9 +88,11 @@ async function runMigrations() {
 }
 
 async function seedBaselineAccounts() {
-  // Always ensure at least one Admin account exists (configured via env or default ops email)
-  const adminEmail = (process.env.FIXURE_ADMIN_EMAIL || "admin@fixure.ng").toLowerCase();
-  const adminPassword = process.env.FIXURE_ADMIN_PASSWORD || "FixureAdmin2026!";
+  const adminEmail = process.env.FIXURE_ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.FIXURE_ADMIN_PASSWORD;
+  if (!adminEmail?.includes("@") || !adminPassword || adminPassword.length < 16) {
+    throw new Error("Set FIXURE_ADMIN_EMAIL and a unique FIXURE_ADMIN_PASSWORD of at least 16 characters.");
+  }
 
   // Zero fake/demo artisans: only real registered & admin-verified artisans appear in production.
   const existingAdmin = await sql`SELECT id FROM users WHERE LOWER(email) = ${adminEmail}`;
@@ -104,7 +106,7 @@ async function seedBaselineAccounts() {
 }
 
 runMigrations()
-  .then(() => seedBaselineAccounts())
+  .then(() => process.argv.includes("--seed-admin") ? seedBaselineAccounts() : undefined)
   .then(() => {
     console.log("[migrate] Complete.");
     process.exit(0);
