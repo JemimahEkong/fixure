@@ -28,7 +28,10 @@ export async function GET(req, { params }) {
       LIMIT 1
     `;
     const row = rows[0];
-    if (!row) {
+    const canViewDocs =
+      session?.user?.role === "admin" || session?.user?.id === id;
+
+    if (!row || (!row.artisan_verified && !canViewDocs)) {
       return fail("NOT_FOUND", "Artisan not found.", 404);
     }
 
@@ -51,9 +54,6 @@ export async function GET(req, { params }) {
       comment: r.comment,
       createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : r.created_at,
     }));
-
-    const canViewDocs =
-      session?.user?.role === "admin" || session?.user?.id === id;
 
     let docs = [];
     if (canViewDocs) {
@@ -123,7 +123,7 @@ export async function PATCH(req, { params }) {
       WHERE u.id = ${id}
       LIMIT 1
     `;
-    return ok(formatArtisanRow(updated[0]), "Profile updated.", 200);
+    return ok(formatArtisanRow(updated[0], [], [], true), "Profile updated.", 200);
   } catch (err) {
     console.error("[marketplace/artisans/[id]] PATCH error:", err);
     return fail("SERVER_ERROR", "Could not update artisan profile.", 500);
