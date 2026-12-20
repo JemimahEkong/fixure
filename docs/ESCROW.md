@@ -5,7 +5,7 @@
 
 ## Local demo
 
-Run `npm ci --legacy-peer-deps` and `npm run dev`. Use a browser wallet with
+Run `npm ci` and `npm run dev`. Use a browser wallet with
 Base Sepolia (84532) and separate test accounts with gas for each participant.
 Use a fresh browser profile for seeded bookings. Keep the same origin and browser
 storage throughout. The demo uses mock Fixure accounts and real testnet transactions.

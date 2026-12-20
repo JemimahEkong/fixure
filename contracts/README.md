@@ -2,7 +2,14 @@
 
 Standalone Solidity 0.8.30 contract for an EVM chain's native currency. No ERC-20
 support, exchange rate, platform fee, upgrade mechanism or admin withdrawal.
-The app and database are unchanged. This code has not been independently audited.
+This code has not been independently audited.
+
+## Active deployment
+
+Base Sepolia (chain ID 84532) · [`0xA52b7dB82b9d8105B6E80E9f54db18C454d12782`](https://sepolia.basescan.org/address/0xA52b7dB82b9d8105B6E80E9f54db18C454d12782)
+
+The [dashboard integration](../docs/ESCROW.md) uses this deployment.
+Deploy a new instance only if you need a separate contract.
 
 ## Deploy on a testnet
 
